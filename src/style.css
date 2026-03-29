@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --quitanda-green: #22c55e;
+  --quitanda-orange: #f97316;
+  --quitanda-brown: #78350f;
+}
+
+body {
+  @apply bg-gray-50 text-gray-900;
+}
