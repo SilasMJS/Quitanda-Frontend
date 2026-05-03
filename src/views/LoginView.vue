@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import QInput from '@/components/QInput.vue';
 import QButton from '@/components/QButton.vue';
 import { Phone, Lock } from 'lucide-vue-next';
+import { authService } from '@/services/auth';
 
 const router = useRouter();
 const celular = ref('');
@@ -30,22 +31,19 @@ const onCelularInput = (e: any) => {
   celular.value = formatarCelular(e.target.value);
 };
 
-const handleLogin = () => {
+const handleLogin = async () => {
   const celularLimpo = celular.value.replace(/\D/g, '');
-  const CELULAR_CORRETO = '11999999999';
-  const SENHA_CORRETA = 'admin123';
-
   loading.value = true;
   
-  // Simulação de login
-  setTimeout(() => {
-    if (celularLimpo === CELULAR_CORRETO && senha.value === SENHA_CORRETA) {
-      router.push('/home');
-    } else {
-      alert('Celular ou senha incorretos.');
-    }
+  try {
+    await authService.login(celularLimpo, senha.value);
+    router.push('/home');
+  } catch (error) {
+    console.error('Erro no login:', error);
+    alert('Celular ou senha incorretos.');
+  } finally {
     loading.value = false;
-  }, 1000);
+  }
 };
 </script>
 

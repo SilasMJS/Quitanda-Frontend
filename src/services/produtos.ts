@@ -1,0 +1,23 @@
+import api from './api';
+
+export const produtoService = {
+  listarBase: async () => {
+    const response = await api.get('/produtos/');
+    return response.data;
+  }
+};
+
+export const pedidoService = {
+  criar: async (dados: any) => {
+    const response = await api.post('/pedidos/', dados);
+    return response.data;
+  },
+  criarPublico: async (dados: { nome: string; telefone: string; itens: any[] }) => {
+    const response = await api.post('/pedidos/publico', dados);
+    return response.data;
+  },
+  meusPedidos: async () => {
+    const response = await api.get('/pedidos/me');
+    return response.data;
+  }
+};

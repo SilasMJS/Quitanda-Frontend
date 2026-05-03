@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { ChevronDown } from 'lucide-vue-next';
 import Header from '@/components/Header.vue';
 import Footer from '@/components/Footer.vue';
@@ -8,16 +8,11 @@ import QSectionTitle from '@/components/QSectionTitle.vue';
 import QSearchArea from '@/components/QSearchArea.vue';
 import QBanner from '@/components/QBanner.vue';
 import QProductGrid from '@/components/QProductGrid.vue';
+import { comunidadeService } from '@/services/comunidades';
 
 const searchQuery = ref('');
 const isCommunityDropdownOpen = ref(false);
-
-const communities = [
-  { id: 'dirceu', name: 'Hortas Dirceu' },
-  { id: 'dirceu-2', name: 'Hortas Dirceu' },
-  { id: 'dirceu-3', name: 'Hortas Dirceu' },
-  { id: 'dirceu-4', name: 'Hortas Dirceu' },
-];
+const communities = ref<any[]>([]);
 
 const products = {
   artesanais: [
@@ -38,6 +33,15 @@ const nearbySellers = [
   { id: 3, name: 'Seu Raimundo' },
   { id: 4, name: 'Seu Raimundo' },
 ];
+
+onMounted(async () => {
+  try {
+    const data = await comunidadeService.listarTodas();
+    communities.value = data;
+  } catch (error) {
+    console.error('Erro ao carregar comunidades:', error);
+  }
+});
 </script>
 
 <template>

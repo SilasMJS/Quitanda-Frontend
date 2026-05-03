@@ -126,8 +126,19 @@ const formatPrice = (value: number) => {
               </div>
             </div>
 
-            <button class="w-full bg-[#34D399] hover:bg-[#2bc48a] text-[#0A2A1F] py-4 rounded-2xl font-black text-lg shadow-lg transition-all transform hover:-translate-y-1 active:scale-95 mb-4">
-              CONFIRMAR RESERVA
+            <div v-if="showCheckoutForm" class="space-y-4 mb-8 bg-white/10 p-4 rounded-2xl animate-fade-in">
+              <div class="relative">
+                <User class="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" :size="18" />
+                <input v-model="checkoutForm.nome" type="text" placeholder="Seu Nome Completo" class="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder:text-white/30 focus:border-[#34D399] transition-colors" />
+              </div>
+              <div class="relative">
+                <Phone class="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" :size="18" />
+                <input v-model="checkoutForm.telefone" type="tel" placeholder="Seu Telefone" class="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder:text-white/30 focus:border-[#34D399] transition-colors" />
+              </div>
+            </div>
+
+            <button @click="handleFinalizar" :disabled="loading" class="w-full bg-[#34D399] hover:bg-[#2bc48a] text-[#0A2A1F] py-4 rounded-2xl font-black text-lg shadow-lg transition-all transform hover:-translate-y-1 active:scale-95 mb-4 disabled:opacity-50">
+              {{ showCheckoutForm ? (loading ? 'RESERVANDO...' : 'CONFIRMAR AGORA') : 'FINALIZAR RESERVA' }}
             </button>
             
             <p class="text-[10px] text-center text-white/40 uppercase font-black tracking-widest">

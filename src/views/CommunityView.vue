@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
 import { SlidersHorizontal, MapPin } from 'lucide-vue-next';
 import Header from '@/components/Header.vue';
 import Footer from '@/components/Footer.vue';
@@ -9,22 +10,13 @@ import QSectionTitle from '@/components/QSectionTitle.vue';
 import QSearchArea from '@/components/QSearchArea.vue';
 import QBanner from '@/components/QBanner.vue';
 import QProductGrid from '@/components/QProductGrid.vue';
+import { comunidadeService } from '@/services/comunidades';
 
+const route = useRoute();
 const searchQuery = ref('');
-
-const producers = [
-  { id: 1, name: 'Seu Raimundo' },
-  { id: 2, name: 'Seu Raimundo' },
-  { id: 3, name: 'Seu Raimundo' },
-  { id: 4, name: 'Seu Raimundo' },
-];
-
-const products = [
-  { id: 1, name: 'Alface Roxa', producer: 'Dona Francisca', price: 'R$ 3,00', image: 'https://images.unsplash.com/photo-1622206141540-5844544d3fa5?auto=format&fit=crop&w=200&h=150' },
-  { id: 2, name: 'Tomate', producer: 'Dona Francisca', price: 'R$ 3,00', image: 'https://images.unsplash.com/photo-1590779033100-9f60705a413b?auto=format&fit=crop&w=200&h=150' },
-  { id: 3, name: 'Cheiro Verde', producer: 'Dona Francisca', price: 'R$ 3,00', image: 'https://images.unsplash.com/photo-1588871883117-7183ff2a348e?auto=format&fit=crop&w=200&h=150' },
-  { id: 4, name: 'Cheiro Verde', producer: 'Dona Francisca', price: 'R$ 3,00', image: 'https://images.unsplash.com/photo-1588871883117-7183ff2a348e?auto=format&fit=crop&w=200&h=150' },
-];
+const community = ref<any>(null);
+const products = ref<any[]>([]);
+const producers = ref<any[]>([]);
 
 const activities = [
   { id: 1, date: '01/01/2026', author: 'Seu Raimundo', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur fermentum erat purus.' },
@@ -32,6 +24,30 @@ const activities = [
   { id: 3, date: '01/01/2026', author: 'Seu Raimundo', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur fermentum erat purus.' },
   { id: 4, date: '01/01/2026', author: 'Seu Raimundo', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur fermentum erat purus.' },
 ];
+
+onMounted(async () => {
+  const id = route.params.id as string;
+  try {
+    const commData = await comunidadeService.getPorId(id);
+    community.value = commData;
+    
+    // O backend retorna produtos da comunidade neste endpoint
+    const productsData = await comunidadeService.listarProdutos(id);
+    products.value = productsData;
+
+    // Extrair produtores únicos dos produtos (como simplificação)
+    const uniqueProducers = new Map();
+    productsData.forEach((p: any) => {
+      if (p.vendedor && !uniqueProducers.has(p.vendedor.id)) {
+        uniqueProducers.set(p.vendedor.id, p.vendedor);
+      }
+    });
+    producers.value = Array.from(uniqueProducers.values());
+    
+  } catch (error) {
+    console.error('Erro ao carregar dados da comunidade:', error);
+  }
+});
 </script>
 
 <template>
@@ -40,16 +56,16 @@ const activities = [
 
     <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-20 flex-1">
       <section class="mt-8 mb-6">
-        <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Comunidade Horta Dirceu</h1>
+        <h1 class="text-2xl md:text-3xl font-bold text-gray-900">{{ community?.nome || 'Carregando...' }}</h1>
       </section>
 
       <QBanner 
-        image="https://images.unsplash.com/photo-1595113316349-9fa4eb24f884?auto=format&fit=crop&w=1200&q=80"
+        :image="community?.imagem_url || 'https://images.unsplash.com/photo-1595113316349-9fa4eb24f884?auto=format&fit=crop&w=1200&q=80'"
         height="h-[250px] md:h-[450px]"
         :overlay="false"
       />
-      <p class="text-[10px] text-gray-500 mt-2 flex items-center gap-1">
-        <MapPin :size="10" /> Av. das Hortas, Dirceu
+      <p v-if="community" class="text-[10px] text-gray-500 mt-2 flex items-center gap-1">
+        <MapPin :size="10" /> {{ community.descricao_curta }}
       </p>
 
       <!-- História Mobile -->
