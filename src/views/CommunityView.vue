@@ -1,158 +1,94 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
-import { SlidersHorizontal, MapPin } from 'lucide-vue-next';
+import { SlidersHorizontal, MapPin, ShoppingCart } from 'lucide-vue-next';
 import Header from '@/components/Header.vue';
 import Footer from '@/components/Footer.vue';
 import QProducerCard from '@/components/QProducerCard.vue';
-import QActivityCard from '@/components/QActivityCard.vue';
 import QSectionTitle from '@/components/QSectionTitle.vue';
-import QSearchArea from '@/components/QSearchArea.vue';
 import QBanner from '@/components/QBanner.vue';
-import QProductGrid from '@/components/QProductGrid.vue';
 import { comunidadeService } from '@/services/comunidades';
 
 const route = useRoute();
-const searchQuery = ref('');
 const community = ref<any>(null);
-const products = ref<any[]>([]);
-const producers = ref<any[]>([]);
-
-const activities = [
-  { id: 1, date: '01/01/2026', author: 'Seu Raimundo', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur fermentum erat purus.' },
-  { id: 2, date: '01/01/2026', author: 'Seu Raimundo', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur fermentum erat purus.' },
-  { id: 3, date: '01/01/2026', author: 'Seu Raimundo', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur fermentum erat purus.' },
-  { id: 4, date: '01/01/2026', author: 'Seu Raimundo', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur fermentum erat purus.' },
-];
+const catalog = ref<any[]>([]);
+const loading = ref(true);
 
 onMounted(async () => {
   const id = route.params.id as string;
   try {
-    const commData = await comunidadeService.getPorId(id);
+    const [commData, catalogData] = await Promise.all([
+      comunidadeService.getPorId(id),
+      comunidadeService.listarCatalogo(id)
+    ]);
     community.value = commData;
-    
-    // O backend retorna produtos da comunidade neste endpoint
-    const productsData = await comunidadeService.listarProdutos(id);
-    products.value = productsData;
-
-    // Extrair produtores únicos dos produtos (como simplificação)
-    const uniqueProducers = new Map();
-    productsData.forEach((p: any) => {
-      if (p.vendedor && !uniqueProducers.has(p.vendedor.id)) {
-        uniqueProducers.set(p.vendedor.id, p.vendedor);
-      }
-    });
-    producers.value = Array.from(uniqueProducers.values());
-    
+    catalog.value = catalogData;
   } catch (error) {
-    console.error('Erro ao carregar dados da comunidade:', error);
+    console.error('Erro ao carregar vitrine:', error);
+  } finally {
+    loading.value = false;
   }
 });
+
+const formatPrice = (value: number) => {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+};
 </script>
 
 <template>
-  <div class="min-h-screen bg-white flex flex-col font-sans">
+  <div class="min-h-screen bg-gray-50 flex flex-col">
     <Header />
 
     <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-20 flex-1">
-      <section class="mt-8 mb-6">
-        <h1 class="text-2xl md:text-3xl font-bold text-gray-900">{{ community?.nome || 'Carregando...' }}</h1>
-      </section>
-
-      <QBanner 
-        :image="community?.imagem_url || 'https://images.unsplash.com/photo-1595113316349-9fa4eb24f884?auto=format&fit=crop&w=1200&q=80'"
-        height="h-[250px] md:h-[450px]"
-        :overlay="false"
-      />
-      <p v-if="community" class="text-[10px] text-gray-500 mt-2 flex items-center gap-1">
-        <MapPin :size="10" /> {{ community.descricao_curta }}
-      </p>
-
-      <!-- História Mobile -->
-      <section class="md:hidden mt-8 mb-12">
-        <p class="text-sm text-gray-600 leading-relaxed mb-6">
-          Conheça os Horticultores da nossa comunidade, onde produzimos alimentos frescos e saudáveis com muito amor e dedicação.
-        </p>
-        <button class="w-full bg-[#34D399] text-white py-3 rounded-xl font-bold shadow-sm hover:bg-[#2bc48a] transition-colors">
-          VER MAIS
-        </button>
-      </section>
-
-      <!-- Seção Produtos -->
-      <section class="mt-12 md:mt-16">
-        <QSectionTitle title="Produtos" />
-        
-        <QBanner 
-          image="https://images.unsplash.com/photo-1550989460-0adf9ea622e2?auto=format&fit=crop&w=1200&q=80"
-          height="h-24 md:h-48"
-          :overlay="false"
-        />
-        <p class="text-[9px] md:text-xs text-gray-500 italic mb-8">Seus produtos da altíssima qualidade, com uso de agrotóxicos, altamente saudáveis</p>
-
-        <QSearchArea 
-          v-model="searchQuery" 
-          placeholder="Pesquisar produto"
-          show-filter
-        >
-          <template #filter-icon>
-            <SlidersHorizontal :size="18" />
-          </template>
-        </QSearchArea>
-
-        <QProductGrid :products="products" class="mb-16" />
-      </section>
-
-      <!-- Produtores & História -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 mb-20">
-        <section>
-          <QSectionTitle title="Produtores" />
-          <div class="grid grid-cols-2 md:grid-cols-2 gap-4 max-w-sm mx-auto md:mx-0">
-            <router-link 
-              v-for="p in producers" 
-              :key="p.id" 
-              :to="'/producer/' + p.id"
-              class="block"
-            >
-              <QProducerCard :name="p.name" />
-            </router-link>
-          </div>
-        </section>
-
-        <section class="hidden md:block">
-          <QSectionTitle title="Conheça nossa História" />
-          <div class="text-sm text-gray-600 leading-relaxed mb-8">
-            <p class="mb-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur fermentum erat purus. Curabitur hendrerit, odio non ultricies convallis, magna purus scelerisque mi, in sagittis ipsum arcu semper quam. </p>
-            <p>Donec luctus pretium nisl, nec pulvinar felis interdum sit amet. Aliquam elementum diam at metus pellentesque blandit.</p>
-          </div>
-          <button class="bg-[#01A66F] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#008f5d] transition-colors">
-            VER MAIS
-          </button>
-        </section>
+      <div v-if="loading" class="flex justify-center items-center h-64">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-[#2E7D32]"></div>
       </div>
 
-      <!-- Atividades -->
-      <section>
-        <QSectionTitle title="Atividades" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-          <QActivityCard 
-            v-for="act in activities" 
-            :key="act.id" 
-            v-bind="act"
-          />
-        </div>
-      </section>
+      <template v-else>
+        <section class="mt-8 mb-6">
+          <h1 class="text-2xl md:text-3xl font-bold text-gray-900">{{ community?.nome }}</h1>
+        </section>
+
+        <QBanner 
+          :image="community?.imagem_url || 'https://images.unsplash.com/photo-1595113316349-9fa4eb24f884?w=1200'"
+          height="h-[250px] md:h-[400px]"
+        />
+        
+        <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
+          <MapPin :size="12" /> {{ community?.descricao_curta }}
+        </p>
+
+        <!-- Catálogo de Produtos -->
+        <section class="mt-12">
+          <QSectionTitle title="Produtos da Comunidade" />
+          
+          <div v-if="catalog.length === 0" class="text-center py-20">
+             <p class="text-gray-400">Nenhum produto disponível nesta comunidade no momento.</p>
+          </div>
+
+          <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 mt-6">
+            <div v-for="item in catalog" :key="item.produto_id" class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
+              <img :src="item.produtos_vendedores[0]?.imagem_url || 'https://via.placeholder.com/150'" class="w-full h-40 object-cover" />
+              <div class="p-4">
+                <h3 class="font-bold text-gray-800 text-lg">{{ item.nome }}</h3>
+                <p class="text-xs text-gray-500 mb-3">{{ item.descricao }}</p>
+                
+                <div class="flex items-center justify-between mt-auto">
+                  <div>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold">A partir de</p>
+                    <p class="text-[#2E7D32] font-black text-xl">{{ formatPrice(item.produtos_vendedores[0]?.preco) }}</p>
+                  </div>
+                  <button class="bg-[#2E7D32] text-white p-2 rounded-xl hover:bg-[#1B5E20] transition-colors">
+                    <ShoppingCart :size="20" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </template>
     </main>
 
     <Footer />
   </div>
 </template>
-
-<style scoped>
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-</style>
