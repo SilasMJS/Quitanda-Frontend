@@ -1,8 +1,20 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Search, ShoppingBag, MapPin, ChevronDown, Menu, X, Map as MapIcon } from 'lucide-vue-next';
+import { Search, ShoppingBag, MapPin, ChevronDown, Menu, X, Map as MapIcon, Loader2 } from 'lucide-vue-next';
+import { useLocationStore } from '@/stores/location';
+import { useCartStore } from '@/stores/cart';
 
 const isMobileMenuOpen = ref(false);
+const locationStore = useLocationStore();
+const cartStore = useCartStore();
+
+const handleDetectLocation = async () => {
+  try {
+    await locationStore.detectLocation();
+  } catch (err) {
+    alert('Erro ao obter localização. Verifique se o GPS está ativo e se você deu permissão ao navegador.');
+  }
+};
 </script>
 
 <template>
@@ -24,11 +36,22 @@ const isMobileMenuOpen = ref(false);
       <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-gray-800">
         <router-link to="/map" class="hover:text-[#01A66F]">Mapa</router-link>
         <router-link to="/" class="hover:text-[#01A66F]">Quem somos</router-link>
-        <router-link to="/cart" class="hover:text-[#01A66F]">Minha Sacola</router-link>
-        <button class="bg-[#01A66F] text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-[#008f5d] transition-colors">
-          <MapPin :size="16" />
-          Localidade
-          <ChevronDown :size="14" />
+        <router-link to="/cart" class="hover:text-[#01A66F] relative">
+          Minha Sacola
+          <span v-if="cartStore.totalItems > 0" class="absolute -top-2 -right-4 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+            {{ cartStore.totalItems }}
+          </span>
+        </router-link>
+        
+        <button 
+          @click="handleDetectLocation"
+          :disabled="locationStore.loading"
+          class="bg-[#01A66F] text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-[#008f5d] transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+        >
+          <Loader2 v-if="locationStore.loading" :size="16" class="animate-spin" />
+          <MapPin v-else :size="16" />
+          <span class="max-w-[120px] truncate">{{ locationStore.label }}</span>
+          <ChevronDown v-if="!locationStore.loading" :size="14" />
         </button>
       </nav>
     </div>
@@ -61,12 +84,17 @@ const isMobileMenuOpen = ref(false);
           </router-link>
           
           <div class="mt-4 pt-4 border-t border-gray-100">
-            <button class="w-full bg-[#01A66F] text-white px-4 py-3 rounded-lg flex items-center justify-between hover:bg-[#008f5d] transition-colors">
-              <div class="flex items-center gap-2">
-                <MapPin :size="18" />
-                Localidade
+            <button 
+              @click="handleDetectLocation(); isMobileMenuOpen = false"
+              :disabled="locationStore.loading"
+              class="w-full bg-[#01A66F] text-white px-4 py-3 rounded-lg flex items-center justify-between hover:bg-[#008f5d] transition-colors disabled:opacity-70"
+            >
+              <div class="flex items-center gap-2 truncate">
+                <Loader2 v-if="locationStore.loading" :size="18" class="animate-spin" />
+                <MapPin v-else :size="18" />
+                <span class="truncate">{{ locationStore.label }}</span>
               </div>
-              <ChevronDown :size="16" />
+              <ChevronDown v-if="!locationStore.loading" :size="16" />
             </button>
           </div>
         </nav>

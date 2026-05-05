@@ -1,173 +1,215 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { Plus, Minus, Trash2, ShoppingBag } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
+import { ShoppingCart, Trash2, Plus, Minus, CreditCard, ChevronLeft, CheckCircle2 } from 'lucide-vue-next';
 import Header from '@/components/Header.vue';
 import Footer from '@/components/Footer.vue';
+import { useCartStore } from '@/stores/cart';
+import { pedidoService } from '@/services/produtos';
 
-const cart = ref({
-  community: 'Comunidade Dirceu 2',
-  producers: [
-    {
-      id: 1,
-      name: 'Dona Raimunda',
-      items: [
-        { id: 1, name: 'Alface Roxa', price: 3.00, unit: 'maço', quantity: 4, image: 'https://images.unsplash.com/photo-1622206141540-5844544d3fa5?auto=format&fit=crop&w=200&h=150' },
-        { id: 2, name: 'Cebolinha', price: 2.50, unit: 'maço', quantity: 2, image: 'https://images.unsplash.com/photo-1581074817532-a4233dfae139?auto=format&fit=crop&w=200&h=150' },
-      ]
-    },
-    {
-      id: 2,
-      name: 'Seu Raimundo',
-      items: [
-        { id: 4, name: 'Tomate Cereja', price: 5.00, unit: 'bandeja', quantity: 1, image: 'https://images.unsplash.com/photo-1590779033100-9f60705a413b?auto=format&fit=crop&w=200&h=150' },
-      ]
-    }
-  ]
-});
+const router = useRouter();
+const cartStore = useCartStore();
 
-const subtotal = computed(() => {
-  return cart.value.producers.reduce((acc, producer) => {
-    return acc + producer.items.reduce((pAcc, item) => pAcc + (item.price * item.quantity), 0);
-  }, 0);
+const isCheckoutModalOpen = ref(false);
+const isSuccessModalOpen = ref(false);
+const loading = ref(false);
+
+const form = ref({
+  nome: '',
+  telefone: '',
+  forma_pagamento: 'PIX'
 });
 
 const formatPrice = (value: number) => {
-  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+};
+
+const handleFinalizeReservation = async () => {
+  if (!form.value.nome || !form.value.telefone) {
+    alert('Por favor, preencha seu nome e telefone.');
+    return;
+  }
+
+  loading.value = true;
+  try {
+    // Agrupa itens enviando o ID da relação produto-vendedor exigido pelo backend
+    const itens = cartStore.items.map(item => ({
+      produto_vendedor_id: item.produto_vendedor_id,
+      quantidade: item.quantidade
+    }));
+
+    await pedidoService.criarPublico({
+      nome: form.value.nome,
+      telefone: form.value.telefone,
+      itens
+    });
+
+    isCheckoutModalOpen.value = false;
+    isSuccessModalOpen.value = true;
+    cartStore.clearCart();
+  } catch (error) {
+    console.error('Erro ao realizar reserva:', error);
+    alert('Erro ao processar sua reserva. Tente novamente.');
+  } finally {
+    loading.value = false;
+  }
 };
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50 flex flex-col font-sans">
+  <div class="min-h-screen bg-white flex flex-col font-sans">
     <Header />
 
     <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12 flex-1">
-      <div class="flex items-center gap-3 mb-10">
-        <div class="p-3 bg-[#01A66F] text-white rounded-2xl shadow-sm">
-          <ShoppingBag :size="28" />
-        </div>
-        <div>
-          <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Minha Sacola</h1>
-          <p class="text-gray-500 text-sm font-medium">Você tem itens de {{ cart.producers.length }} produtores na {{ cart.community }}</p>
-        </div>
-      </div>
+      <div class="flex flex-col lg:flex-row gap-16">
+        
+        <!-- Lista de Itens -->
+        <div class="flex-1">
+          <div class="flex items-center gap-4 mb-12">
+            <button @click="router.back()" class="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-500">
+              <ChevronLeft :size="24" />
+            </button>
+            <h1 class="text-3xl font-black text-gray-800 uppercase tracking-tighter">Minha Sacola</h1>
+          </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        <!-- List of Items (Left) -->
-        <div class="lg:col-span-2 flex flex-col gap-8">
-          <div v-for="producer in cart.producers" :key="producer.id" class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-            <!-- Producer Header -->
-            <div class="bg-[#B2F5D1]/20 px-6 py-4 border-b border-[#B2F5D1]/30 flex justify-between items-center">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-white rounded-full border-2 border-[#01A66F] flex items-center justify-center font-bold text-[#01A66F]">
-                  {{ producer.name.charAt(0) }}
-                </div>
-                <span class="font-bold text-gray-800 text-lg">Quitanda de {{ producer.name }}</span>
+          <div v-if="cartStore.items.length === 0" class="text-center py-20 bg-gray-50 rounded-[3rem] border-2 border-dashed border-gray-100">
+            <ShoppingCart :size="48" class="mx-auto text-gray-300 mb-4" />
+            <p class="text-gray-400 font-bold uppercase tracking-widest">Sua sacola está vazia</p>
+            <router-link to="/" class="mt-6 inline-block bg-[#01A66F] text-white px-8 py-3 rounded-2xl font-bold hover:bg-[#008f5d] transition-all">
+              VOLTAR ÀS COMPRAS
+            </router-link>
+          </div>
+
+          <div v-else class="space-y-6">
+            <div v-for="item in cartStore.items" :key="`${item.produto_id}-${item.vendedor_id}`" class="flex items-center gap-6 p-6 bg-white border border-gray-100 rounded-[2rem] hover:shadow-xl transition-all duration-300">
+              <img :src="item.imagem_url" class="w-24 h-24 rounded-2xl object-cover" />
+              <div class="flex-1">
+                <h3 class="font-black text-gray-800 text-lg uppercase tracking-tight">{{ item.nome }}</h3>
+                <p class="text-xs text-gray-400 font-bold uppercase">Quitanda Local</p>
+                <p class="text-[#01A66F] font-black text-xl mt-1">{{ formatPrice(item.preco) }}</p>
               </div>
-              <span class="text-xs font-bold text-[#01A66F] bg-white px-3 py-1 rounded-full border border-[#01A66F]/20">
-                PRODUTOR LOCAL
-              </span>
-            </div>
-
-            <!-- Items Table/List -->
-            <div class="divide-y divide-gray-50">
-              <div v-for="item in producer.items" :key="item.id" class="p-6 flex flex-col sm:flex-row items-center gap-6 group hover:bg-gray-50/50 transition-colors">
-                <!-- Product Info -->
-                <div class="w-24 h-24 bg-gray-50 rounded-2xl overflow-hidden flex-shrink-0 p-2">
-                  <img :src="item.image" :alt="item.name" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform" />
-                </div>
-                
-                <div class="flex-1 text-center sm:text-left">
-                  <h4 class="font-bold text-gray-900 text-lg">{{ item.name }}</h4>
-                  <p class="text-sm text-gray-400 font-medium">Preço unitário: {{ formatPrice(item.price) }} / {{ item.unit }}</p>
-                </div>
-
-                <!-- Quantity Control & Subtotal -->
-                <div class="flex flex-col items-center sm:items-end gap-3">
-                  <div class="flex items-center bg-gray-100 rounded-xl p-1">
-                    <button class="p-2 hover:bg-white hover:text-[#01A66F] rounded-lg transition-all text-gray-500">
-                      <Minus :size="18" />
-                    </button>
-                    <span class="w-12 text-center font-bold text-gray-900 text-lg">{{ item.quantity }}</span>
-                    <button class="p-2 hover:bg-white hover:text-[#01A66F] rounded-lg transition-all text-gray-500">
-                      <Plus :size="18" />
-                    </button>
-                  </div>
-                  <div class="flex items-center gap-4">
-                    <p class="font-bold text-[#01A66F] text-xl">{{ formatPrice(item.price * item.quantity) }}</p>
-                    <button class="text-gray-300 hover:text-red-500 transition-colors">
-                      <Trash2 :size="20" />
-                    </button>
-                  </div>
-                </div>
+              
+              <div class="flex items-center gap-4 bg-gray-50 p-2 rounded-2xl">
+                <button @click="cartStore.removeItem(item.produto_id, item.vendedor_id)" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-red-500">
+                  <Minus :size="18" />
+                </button>
+                <span class="font-black text-gray-700 min-w-[20px] text-center">{{ item.quantidade }}</span>
+                <button @click="cartStore.addItem(item)" class="w-8 h-8 flex items-center justify-center text-[#01A66F]">
+                  <Plus :size="18" />
+                </button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Order Summary (Right - Sticky) -->
-        <div class="lg:sticky lg:top-8 flex flex-col gap-6">
-          <div class="bg-[#0A2A1F] text-white rounded-3xl p-8 shadow-xl">
-            <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
-              Resumo do Pedido
-            </h3>
+        <!-- Resumo -->
+        <div v-if="cartStore.items.length > 0" class="w-full lg:w-[400px]">
+          <div class="bg-gray-900 text-white rounded-[3rem] p-10 shadow-2xl sticky top-8">
+            <h2 class="text-xl font-black uppercase tracking-widest mb-10 border-b border-white/10 pb-6">Resumo</h2>
             
-            <div class="space-y-4 mb-8">
-              <div class="flex justify-between text-white/70 font-medium">
+            <div class="space-y-4 mb-10">
+              <div class="flex justify-between text-gray-400 font-bold uppercase text-xs">
                 <span>Subtotal</span>
-                <span>{{ formatPrice(subtotal) }}</span>
+                <span>{{ formatPrice(cartStore.totalPrice) }}</span>
               </div>
-              <div class="flex justify-between text-white/70 font-medium">
+              <div class="flex justify-between text-gray-400 font-bold uppercase text-xs">
                 <span>Taxa de Reserva</span>
-                <span class="text-[#34D399]">Grátis</span>
+                <span class="text-[#01A66F]">GRÁTIS</span>
               </div>
-              <div class="border-t border-white/10 pt-4 flex justify-between items-end">
-                <span class="text-lg font-bold text-white/90">Total</span>
-                <span class="text-3xl font-bold text-[#34D399]">{{ formatPrice(subtotal) }}</span>
-              </div>
-            </div>
-
-            <div v-if="showCheckoutForm" class="space-y-4 mb-8 bg-white/10 p-4 rounded-2xl animate-fade-in">
-              <div class="relative">
-                <User class="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" :size="18" />
-                <input v-model="checkoutForm.nome" type="text" placeholder="Seu Nome Completo" class="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder:text-white/30 focus:border-[#34D399] transition-colors" />
-              </div>
-              <div class="relative">
-                <Phone class="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" :size="18" />
-                <input v-model="checkoutForm.telefone" type="tel" placeholder="Seu Telefone" class="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder:text-white/30 focus:border-[#34D399] transition-colors" />
+              <div class="flex justify-between text-2xl font-black pt-6 border-t border-white/10">
+                <span>TOTAL</span>
+                <span class="text-[#01A66F]">{{ formatPrice(cartStore.totalPrice) }}</span>
               </div>
             </div>
 
-            <button @click="handleFinalizar" :disabled="loading" class="w-full bg-[#34D399] hover:bg-[#2bc48a] text-[#0A2A1F] py-4 rounded-2xl font-black text-lg shadow-lg transition-all transform hover:-translate-y-1 active:scale-95 mb-4 disabled:opacity-50">
-              {{ showCheckoutForm ? (loading ? 'RESERVANDO...' : 'CONFIRMAR AGORA') : 'FINALIZAR RESERVA' }}
+            <button 
+              @click="isCheckoutModalOpen = true"
+              class="w-full bg-[#01A66F] text-white py-5 rounded-2xl font-black uppercase tracking-widest hover:bg-[#008f5d] transition-all shadow-lg active:scale-95"
+            >
+              RESERVAR AGORA
             </button>
             
-            <p class="text-[10px] text-center text-white/40 uppercase font-black tracking-widest">
-              Pagamento na retirada
+            <p class="text-[10px] text-gray-500 text-center mt-6 uppercase font-bold tracking-tighter">
+              A reserva será enviada diretamente para o produtor
             </p>
-          </div>
-
-          <!-- Benefits/Info -->
-          <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
-            <div class="flex items-center gap-4 text-gray-600">
-              <div class="w-10 h-10 bg-[#B2F5D1] rounded-full flex items-center justify-center text-[#01A66F]">
-                <MapPin :size="20" />
-              </div>
-              <div>
-                <p class="text-sm font-bold text-gray-900">Ponto de Retirada</p>
-                <p class="text-xs">{{ cart.community }}</p>
-              </div>
-            </div>
           </div>
         </div>
       </div>
     </main>
+
+    <!-- Modal de Checkout -->
+    <div v-if="isCheckoutModalOpen" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+       <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" @click="isCheckoutModalOpen = false"></div>
+       <div class="relative bg-white w-full max-w-lg rounded-[3rem] p-10 shadow-2xl overflow-hidden">
+          <div class="flex items-center gap-4 mb-8">
+             <div class="bg-[#B2F5D1] p-3 rounded-2xl text-[#01A66F]">
+                <ShoppingCart :size="24" />
+             </div>
+             <h2 class="text-2xl font-black text-gray-800 uppercase tracking-tighter">Finalizar Reserva</h2>
+          </div>
+
+          <div class="space-y-6">
+             <div>
+                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Seu Nome</label>
+                <input v-model="form.nome" type="text" placeholder="Como quer ser chamado?" class="w-full bg-gray-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#01A66F] transition-all" />
+             </div>
+             <div>
+                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Seu Telefone / WhatsApp</label>
+                <input v-model="form.telefone" type="tel" placeholder="(00) 00000-0000" class="w-full bg-gray-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#01A66F] transition-all" />
+             </div>
+             <div>
+                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Forma de Pagamento</label>
+                <div class="grid grid-cols-2 gap-4">
+                   <button 
+                     v-for="op in ['PIX', 'DINHEIRO']" 
+                     :key="op"
+                     @click="form.forma_pagamento = op"
+                     :class="form.forma_pagamento === op ? 'bg-[#01A66F] text-white' : 'bg-gray-50 text-gray-400'"
+                     class="py-4 rounded-2xl font-black text-xs transition-all uppercase tracking-widest"
+                   >
+                     {{ op }}
+                   </button>
+                </div>
+             </div>
+
+             <button 
+               @click="handleFinalizeReservation"
+               :disabled="loading"
+               class="w-full bg-gray-900 text-white py-5 rounded-2xl font-black uppercase tracking-widest hover:bg-black transition-all shadow-xl mt-4 flex items-center justify-center gap-3 disabled:opacity-50"
+             >
+                <span v-if="loading">PROCESSANDO...</span>
+                <span v-else>CONFIRMAR RESERVA</span>
+             </button>
+          </div>
+       </div>
+    </div>
+
+    <!-- Modal de Sucesso -->
+    <div v-if="isSuccessModalOpen" class="fixed inset-0 z-[110] flex items-center justify-center p-4">
+       <div class="absolute inset-0 bg-[#01A66F]/95"></div>
+       <div class="relative text-center text-white max-w-md">
+          <CheckCircle2 :size="80" class="mx-auto mb-8 animate-bounce" />
+          <h2 class="text-4xl font-black uppercase tracking-tighter mb-4">Reserva Enviada!</h2>
+          <p class="text-white/80 font-bold mb-10 leading-relaxed">
+            Seu pedido foi encaminhado para o produtor. Em breve ele entrará em contato via WhatsApp.
+          </p>
+          <button 
+            @click="isSuccessModalOpen = false; router.push('/')"
+            class="bg-white text-[#01A66F] px-12 py-4 rounded-2xl font-black uppercase tracking-widest hover:bg-gray-100 transition-all shadow-2xl"
+          >
+            VOLTAR AO INÍCIO
+          </button>
+       </div>
+    </div>
 
     <Footer />
   </div>
 </template>
 
 <style scoped>
-.text-shadow-sm {
-  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap');
+
+:deep(h1), :deep(h2), :deep(h3), span, input, button {
+  font-family: 'Inter', sans-serif;
 }
 </style>
