@@ -57,7 +57,11 @@ O site estará disponível localmente, geralmente no endereço `http://localhost
 
 ## 📖 Documentação
 
-O código-fonte do frontend está organizado de forma modular. Para explorar mais, você pode verificar:
+O código-fonte do frontend está organizado de forma modular. Para explorar mais, você pode verificar nossos documentos técnicos:
+
+- [Arquitetura e Fluxo de Dados](./docs/ARQUITETURA.md)
+
+### Resumo das Pastas
 
 - `src/views`: Telas principais da aplicação web.
 - `src/components`: Componentes Vue reutilizáveis.
