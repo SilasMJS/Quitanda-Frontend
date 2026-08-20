@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
-import { useRoute } from 'vue-router';
+import { ref, onMounted, computed, onBeforeUnmount } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { SlidersHorizontal, MapPin, ShoppingCart, Info, Users } from 'lucide-vue-next';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import Header from '@/components/Header.vue';
 import Footer from '@/components/Footer.vue';
 import QProducerCard from '@/components/QProducerCard.vue';
@@ -12,19 +14,39 @@ import { comunidadeService } from '@/services/comunidades';
 import { useCartStore } from '@/stores/cart';
 
 const route = useRoute();
+const router = useRouter();
 const cartStore = useCartStore();
 const community = ref<any>(null);
 const catalog = ref<any[]>([]);
 const loading = ref(true);
 const activeCategoryId = ref('todos');
+const mapContainer = ref<HTMLElement | null>(null);
 
-const handleAddToCart = (product: any) => {
-  cartStore.addItem({
-    ...product,
-    vendedor_id: product.produtos_vendedores?.[0]?.vendedor_id,
-    preco: product.produtos_vendedores?.[0]?.preco,
-    imagem_url: product.produtos_vendedores?.[0]?.imagem_url
-  });
+// Correção para ícones do Leaflet
+import icon from 'leaflet/dist/images/marker-icon.png';
+import iconShadow from 'leaflet/dist/images/marker-shadow.png';
+const DefaultIcon = L.icon({
+    iconUrl: icon,
+    shadowUrl: iconShadow,
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+});
+
+let map: L.Map | null = null;
+
+const handleAddToCart = (item: any) => {
+  const pv = item.produtos_vendedores?.[0];
+  if (pv) {
+    cartStore.addItem({
+      produto_id: item.produto_id,
+      produto_vendedor_id: pv.id,
+      vendedor_id: pv.vendedor_id,
+      nome: item.nome,
+      preco: pv.preco,
+      imagem_url: pv.imagem_url
+    });
+  }
 };
 
 const categories = [
@@ -46,10 +68,37 @@ onMounted(async () => {
     ]);
     community.value = commData;
     catalog.value = catalogData;
+
+    // Inicializa o mapa se as coordenadas existirem no endereço
+    if (commData.endereco?.latitude && commData.endereco?.longitude) {
+      setTimeout(() => {
+        if (mapContainer.value) {
+          map = L.map(mapContainer.value, {
+            zoomControl: false,
+            attributionControl: false,
+            scrollWheelZoom: false
+          }).setView([commData.endereco.latitude, commData.endereco.longitude], 15);
+
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+          
+          L.marker([commData.endereco.latitude, commData.endereco.longitude], { icon: DefaultIcon })
+            .addTo(map)
+            .bindPopup(`<b>${commData.nome}</b>`)
+            .openPopup();
+        }
+      }, 300);
+    }
   } catch (error) {
     console.error('Erro ao carregar vitrine:', error);
   } finally {
     loading.value = false;
+  }
+});
+
+onBeforeUnmount(() => {
+  if (map) {
+    map.remove();
+    map = null;
   }
 });
 
@@ -64,6 +113,10 @@ const formatPrice = (value: number) => {
 
 const handleCategorySelect = (id: string) => {
   activeCategoryId.value = id;
+};
+
+const goToProducer = (id: string) => {
+  if (id) router.push(`/producer/${id}`);
 };
 </script>
 
@@ -133,11 +186,8 @@ const handleCategorySelect = (id: string) => {
              <h4 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
                <MapPin :size="18" class="text-[#01A66F]" /> Onde estamos
              </h4>
-             <div class="aspect-square bg-gray-200 rounded-3xl overflow-hidden mb-6 grayscale contrast-125">
-                <img 
-                  :src="'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=400&q=80'" 
-                  class="w-full h-full object-cover"
-                />
+             <div class="aspect-square bg-gray-200 rounded-3xl overflow-hidden mb-6 relative border border-gray-100 shadow-inner">
+                <div ref="mapContainer" class="absolute inset-0 z-0"></div>
              </div>
              <p class="text-sm text-gray-500 font-medium">
                {{ community?.endereco?.rua }}, {{ community?.endereco?.numero }}<br/>
@@ -171,32 +221,16 @@ const handleCategorySelect = (id: string) => {
           </div>
 
           <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div v-for="item in filteredCatalog" :key="item.produto_id" class="group bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
-              <div class="relative h-64 overflow-hidden">
-                <img :src="item.produtos_vendedores[0]?.imagem_url || 'https://via.placeholder.com/400'" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-black text-[#01A66F] uppercase tracking-tighter shadow-sm">
-                  {{ item.categoria }}
-                </div>
-              </div>
-              <div class="p-8">
-                <p class="text-[10px] text-gray-400 uppercase font-black tracking-[0.2em] mb-2">Produzido localmente</p>
-                <h3 class="font-black text-gray-800 text-xl mb-2 leading-tight">{{ item.nome }}</h3>
-                <p class="text-sm text-gray-500 mb-6 line-clamp-2 font-medium">{{ item.descricao }}</p>
-                
-                <div class="flex items-center justify-between pt-4 border-t border-gray-50">
-                  <div>
-                    <p class="text-[10px] text-gray-400 uppercase font-bold">Unidade</p>
-                    <p class="text-[#01A66F] font-black text-2xl">{{ formatPrice(item.produtos_vendedores[0]?.preco) }}</p>
-                  </div>
-                  <button 
-                    @click="handleAddToCart(item)"
-                    class="bg-[#0A2A1F] text-white w-12 h-12 rounded-2xl flex items-center justify-center hover:bg-black transition-all shadow-lg active:scale-95"
-                  >
-                    <ShoppingCart :size="20" />
-                  </button>
-                </div>
-              </div>
-            </div>
+            <QProductCard 
+              v-for="item in filteredCatalog" 
+              :key="item.produto_id"
+              :name="item.nome"
+              :producer="item.produtos_vendedores[0]?.vendedor_nome || 'Produtor Local'"
+              :price="formatPrice(item.produtos_vendedores[0]?.preco)"
+              :image="item.produtos_vendedores[0]?.imagem_url || 'https://via.placeholder.com/400'"
+              @add="handleAddToCart(item)"
+              class="hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
+            />
           </div>
         </section>
 
@@ -209,13 +243,14 @@ const handleCategorySelect = (id: string) => {
              <h3 class="text-2xl font-black text-gray-800 uppercase tracking-tighter">Nossos Produtores</h3>
            </div>
            
-           <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
-              <div v-for="seller in community.vendedores" :key="seller.id" class="flex flex-col items-center group cursor-pointer">
-                 <div class="w-20 h-24 md:w-28 md:h-32 rounded-[2rem] overflow-hidden mb-3 border-4 border-transparent group-hover:border-[#B2F5D1] transition-all shadow-md">
-                    <img :src="seller.imagem_url || 'https://via.placeholder.com/150'" class="w-full h-full object-cover" />
-                 </div>
-                 <span class="text-xs font-black text-gray-700 text-center uppercase tracking-tighter leading-tight">{{ seller.nome_fantasia }}</span>
-              </div>
+           <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-6">
+              <QProducerCard 
+                v-for="seller in community.vendedores" 
+                :key="seller.id" 
+                :name="seller.nome_fantasia"
+                :image="seller.imagem_url"
+                @click="goToProducer(seller.id)"
+              />
            </div>
         </section>
       </template>

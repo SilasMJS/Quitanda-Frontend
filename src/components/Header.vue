@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { Search, ShoppingBag, MapPin, ChevronDown, Menu, X, Map as MapIcon, Loader2 } from 'lucide-vue-next';
+import { ref, onMounted, onUnmounted } from 'vue';
+import { Search, ShoppingBag, MapPin, ChevronDown, Menu, X, Map as MapIcon, Loader2, Store } from 'lucide-vue-next';
 import { useLocationStore } from '@/stores/location';
 import { useCartStore } from '@/stores/cart';
 
 const isMobileMenuOpen = ref(false);
+const isScrolled = ref(false);
 const locationStore = useLocationStore();
 const cartStore = useCartStore();
 
@@ -15,90 +16,197 @@ const handleDetectLocation = async () => {
     alert('Erro ao obter localização. Verifique se o GPS está ativo e se você deu permissão ao navegador.');
   }
 };
+
+const handleScroll = () => {
+  isScrolled.value = window.scrollY > 20;
+};
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll);
+});
 </script>
 
 <template>
-  <header class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 relative">
-    <!-- Top Nav (Desktop & Mobile) -->
-    <div class="flex justify-between items-center py-4 md:py-6">
-      <!-- Logo (Left) -->
-      <router-link to="/" class="flex items-center">
-        <img src="@/assets/logo.svg" alt="Logo" class="w-8 h-8 md:w-9 md:h-9 mr-[-4px] translate-y-[1px]" />
-        <span class="text-xl md:text-2xl font-bold text-[#01A66F] leading-none">uitanda.com</span>
-      </router-link>
-
-      <!-- Mobile Menu Button (Right) -->
-      <button @click="isMobileMenuOpen = true" class="md:hidden p-2 bg-[#01A66F] text-white rounded-lg hover:bg-[#008f5d] transition-colors">
-        <Menu :size="20" />
-      </button>
-
-      <!-- Nav Links (Desktop) -->
-      <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-gray-800">
-        <router-link to="/map" class="hover:text-[#01A66F]">Mapa</router-link>
-        <router-link to="/" class="hover:text-[#01A66F]">Quem somos</router-link>
-        <router-link to="/cart" class="hover:text-[#01A66F] relative">
-          Minha Sacola
-          <span v-if="cartStore.totalItems > 0" class="absolute -top-2 -right-4 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
-            {{ cartStore.totalItems }}
-          </span>
+  <header 
+    :class="[
+      'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
+      isScrolled ? 'py-2' : 'py-4 md:py-6'
+    ]"
+  >
+    <div 
+      :class="[
+        'max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 transition-all duration-300',
+        isScrolled ? 'px-4' : 'px-4 sm:px-6 lg:px-8'
+      ]"
+    >
+      <div 
+        :class="[
+          'flex justify-between items-center transition-all duration-300',
+          isScrolled 
+            ? 'bg-white/80 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-6 py-3 border border-white/20' 
+            : 'bg-transparent'
+        ]"
+      >
+        <!-- Logo (Left) -->
+        <router-link to="/" class="flex items-center hover:opacity-90 transition-opacity">
+          <img src="@/assets/logo.svg" alt="Logo" class="w-8 h-8 md:w-9 md:h-9 mr-[-4px] translate-y-[1px]" />
+          <span class="text-xl md:text-2xl font-bold text-[#01A66F] leading-none tracking-tight">uitanda.com</span>
         </router-link>
-        
+
+        <!-- Mobile Menu Button (Right) -->
         <button 
-          @click="handleDetectLocation"
-          :disabled="locationStore.loading"
-          class="bg-[#01A66F] text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-[#008f5d] transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+          @click="isMobileMenuOpen = true" 
+          class="md:hidden p-2.5 bg-gray-50 text-gray-800 rounded-full hover:bg-gray-100 transition-colors active:scale-95"
         >
-          <Loader2 v-if="locationStore.loading" :size="16" class="animate-spin" />
-          <MapPin v-else :size="16" />
-          <span class="max-w-[120px] truncate">{{ locationStore.label }}</span>
-          <ChevronDown v-if="!locationStore.loading" :size="14" />
-        </button>
-      </nav>
-    </div>
-
-    <!-- Mobile Menu Overlay -->
-    <div v-if="isMobileMenuOpen" class="fixed inset-0 z-50 md:hidden flex justify-end">
-      <!-- Backdrop -->
-      <div class="fixed inset-0 bg-black/50" @click="isMobileMenuOpen = false"></div>
-      
-      <!-- Menu Content -->
-      <div class="relative w-64 max-w-[80%] bg-white h-full shadow-2xl flex flex-col pt-6 px-6">
-        <button @click="isMobileMenuOpen = false" class="absolute top-4 right-4 p-2 text-gray-500 hover:text-[#01A66F]">
-          <X :size="24" />
+          <Menu :size="20" />
         </button>
 
-        <div class="flex items-center mb-8 border-b pb-4">
-          <img src="@/assets/logo.svg" alt="Logo" class="w-8 h-8 mr-[-4px] translate-y-[1px]" />
-          <span class="text-xl font-bold text-[#01A66F] leading-none">uitanda.com</span>
-        </div>
-
-        <nav class="flex flex-col gap-6 text-base font-semibold text-gray-800">
-          <router-link @click="isMobileMenuOpen = false" to="/map" class="hover:text-[#01A66F] flex items-center gap-3">
-            <MapIcon :size="20" class="text-gray-400" /> Mapa
+        <!-- Nav Links (Desktop) -->
+        <nav class="hidden md:flex items-center gap-2">
+          <router-link 
+            to="/vendedores" 
+            class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
+            active-class="bg-gray-100 text-gray-900"
+          >
+            Vendedores
           </router-link>
-          <router-link @click="isMobileMenuOpen = false" to="/" class="hover:text-[#01A66F] flex items-center gap-3">
-            <Search :size="20" class="text-gray-400" /> Quem somos
+          <router-link 
+            to="/comunidades" 
+            class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
+            active-class="bg-gray-100 text-gray-900"
+          >
+            Comunidades
           </router-link>
-          <router-link @click="isMobileMenuOpen = false" to="/cart" class="hover:text-[#01A66F] flex items-center gap-3">
-            <ShoppingBag :size="20" class="text-gray-400" /> Minha Sacola
+          <router-link 
+            to="/map" 
+            class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
+            active-class="bg-gray-100 text-gray-900"
+          >
+            Mapa
+          </router-link>
+          <router-link 
+            to="/" 
+            class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
+            active-class="bg-gray-100 text-gray-900"
+          >
+            Quem somos
           </router-link>
           
-          <div class="mt-4 pt-4 border-t border-gray-100">
-            <button 
-              @click="handleDetectLocation(); isMobileMenuOpen = false"
-              :disabled="locationStore.loading"
-              class="w-full bg-[#01A66F] text-white px-4 py-3 rounded-lg flex items-center justify-between hover:bg-[#008f5d] transition-colors disabled:opacity-70"
+          <div class="w-px h-6 bg-gray-200 mx-2"></div>
+          
+          <router-link 
+            to="/cart" 
+            class="group relative flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
+            active-class="bg-gray-100 text-gray-900"
+          >
+            <ShoppingBag :size="18" class="group-hover:scale-110 transition-transform" />
+            Minha Sacola
+            <span 
+              v-if="cartStore.totalItems > 0" 
+              class="absolute top-1 right-2 bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[20px] text-center shadow-sm"
             >
-              <div class="flex items-center gap-2 truncate">
-                <Loader2 v-if="locationStore.loading" :size="18" class="animate-spin" />
-                <MapPin v-else :size="18" />
-                <span class="truncate">{{ locationStore.label }}</span>
-              </div>
-              <ChevronDown v-if="!locationStore.loading" :size="16" />
-            </button>
-          </div>
+              {{ cartStore.totalItems }}
+            </span>
+          </router-link>
+          
+          <button 
+            @click="handleDetectLocation"
+            :disabled="locationStore.loading"
+            class="ml-2 bg-[#01A66F] text-white px-5 py-2.5 rounded-full flex items-center gap-2 text-sm font-bold hover:bg-[#008f5d] transition-all hover:shadow-lg hover:-translate-y-0.5 disabled:opacity-70 disabled:hover:transform-none disabled:hover:shadow-none"
+          >
+            <Loader2 v-if="locationStore.loading" :size="16" class="animate-spin" />
+            <MapPin v-else :size="16" />
+            <span class="max-w-[120px] truncate">{{ locationStore.label }}</span>
+            <ChevronDown v-if="!locationStore.loading" :size="14" class="opacity-50" />
+          </button>
         </nav>
       </div>
     </div>
+
+    <!-- Mobile Menu Overlay -->
+    <div v-if="isMobileMenuOpen" class="fixed inset-0 z-[100] md:hidden">
+      <!-- Backdrop -->
+      <div 
+        class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" 
+        @click="isMobileMenuOpen = false"
+      ></div>
+      
+      <!-- Menu Content -->
+      <div class="fixed inset-y-0 right-0 w-[85%] max-w-sm bg-white shadow-2xl flex flex-col pt-6 px-6 transform transition-transform duration-300">
+        <button 
+          @click="isMobileMenuOpen = false" 
+          class="absolute top-6 right-6 p-2 bg-gray-50 rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+        >
+          <X :size="20" />
+        </button>
+
+        <div class="flex items-center mb-10 pb-6 border-b border-gray-100">
+          <img src="@/assets/logo.svg" alt="Logo" class="w-8 h-8 mr-[-4px] translate-y-[1px]" />
+          <span class="text-xl font-bold text-[#01A66F] leading-none tracking-tight">uitanda.com</span>
+        </div>
+
+        <nav class="flex flex-col gap-2 text-lg font-bold text-gray-600">
+          <router-link @click="isMobileMenuOpen = false" to="/vendedores" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
+            <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
+            Vendedores
+          </router-link>
+          
+          <router-link @click="isMobileMenuOpen = false" to="/comunidades" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
+            <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
+            Comunidades
+          </router-link>
+          
+          <router-link @click="isMobileMenuOpen = false" to="/map" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
+            <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><MapIcon :size="20" /></div>
+            Mapa
+          </router-link>
+          
+          <router-link @click="isMobileMenuOpen = false" to="/" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
+            <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
+            Quem somos
+          </router-link>
+          
+          <router-link @click="isMobileMenuOpen = false" to="/cart" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
+            <div class="bg-gray-100 p-2 rounded-xl text-gray-500 relative">
+              <ShoppingBag :size="20" />
+              <span v-if="cartStore.totalItems > 0" class="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center">
+                {{ cartStore.totalItems }}
+              </span>
+            </div>
+            Minha Sacola
+          </router-link>
+        </nav>
+        
+        <div class="mt-auto mb-8 pt-6 border-t border-gray-100">
+          <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 px-2">Sua Localização</p>
+          <button 
+            @click="handleDetectLocation(); isMobileMenuOpen = false"
+            :disabled="locationStore.loading"
+            class="w-full bg-[#01A66F] text-white px-5 py-4 rounded-2xl flex items-center justify-between hover:bg-[#008f5d] transition-all shadow-lg active:scale-95 disabled:opacity-70 disabled:active:scale-100"
+          >
+            <div class="flex items-center gap-3 truncate font-bold">
+              <Loader2 v-if="locationStore.loading" :size="20" class="animate-spin" />
+              <MapPin v-else :size="20" />
+              <span class="truncate">{{ locationStore.label }}</span>
+            </div>
+            <ChevronDown v-if="!locationStore.loading" :size="18" class="opacity-50" />
+          </button>
+        </div>
+      </div>
+    </div>
   </header>
+  <!-- Spacer to prevent content from jumping when header becomes fixed -->
+  <div class="h-20 md:h-24"></div>
 </template>
+
+<style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap');
+
+:deep(h1), :deep(h2), :deep(h3), span, button, a {
+  font-family: 'Inter', sans-serif;
+}
+</style>

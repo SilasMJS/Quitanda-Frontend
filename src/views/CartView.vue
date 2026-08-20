@@ -17,7 +17,9 @@ const loading = ref(false);
 const form = ref({
   nome: '',
   telefone: '',
-  forma_pagamento: 'PIX'
+  forma_pagamento: 'PIX',
+  data_retirada: '',
+  observacao: ''
 });
 
 const formatPrice = (value: number) => {
@@ -25,8 +27,8 @@ const formatPrice = (value: number) => {
 };
 
 const handleFinalizeReservation = async () => {
-  if (!form.value.nome || !form.value.telefone) {
-    alert('Por favor, preencha seu nome e telefone.');
+  if (!form.value.nome || !form.value.telefone || !form.value.data_retirada) {
+    alert('Por favor, preencha todos os campos, incluindo a data e hora de retirada.');
     return;
   }
 
@@ -41,6 +43,9 @@ const handleFinalizeReservation = async () => {
     await pedidoService.criarPublico({
       nome: form.value.nome,
       telefone: form.value.telefone,
+      forma_pagamento: form.value.forma_pagamento,
+      data_retirada: new Date(form.value.data_retirada).toISOString(),
+      observacao: form.value.observacao,
       itens
     });
 
@@ -156,6 +161,14 @@ const handleFinalizeReservation = async () => {
              <div>
                 <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Seu Telefone / WhatsApp</label>
                 <input v-model="form.telefone" type="tel" placeholder="(00) 00000-0000" class="w-full bg-gray-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#01A66F] transition-all" />
+             </div>
+             <div>
+                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Quando vai retirar?</label>
+                <input v-model="form.data_retirada" type="datetime-local" class="w-full bg-gray-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#01A66F] transition-all" />
+             </div>
+             <div>
+                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Observações / Recado pro vendedor (Opcional)</label>
+                <textarea v-model="form.observacao" placeholder="Ex: Por favor, escolher as frutas mais maduras." class="w-full bg-gray-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#01A66F] transition-all" rows="2"></textarea>
              </div>
              <div>
                 <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Forma de Pagamento</label>

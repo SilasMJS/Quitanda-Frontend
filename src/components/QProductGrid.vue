@@ -14,6 +14,7 @@ interface Props {
 }
 
 defineProps<Props>();
+const emit = defineEmits(['add-to-cart']);
 </script>
 
 <template>
@@ -22,6 +23,7 @@ defineProps<Props>();
       v-for="product in products" 
       :key="product.id" 
       v-bind="product"
+      @add="emit('add-to-cart', product)"
     />
   </div>
 </template>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
-import { ChevronDown, Search, MapPin } from 'lucide-vue-next';
+import { ChevronDown, Search, MapPin, Sprout, Handshake, Leaf, HeartHandshake } from 'lucide-vue-next';
+import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Header from '@/components/Header.vue';
@@ -9,16 +10,18 @@ import Footer from '@/components/Footer.vue';
 import QProducerCard from '@/components/QProducerCard.vue';
 import QProductGrid from '@/components/QProductGrid.vue';
 import QCategoryFilter from '@/components/QCategoryFilter.vue';
+import QSearchArea from '@/components/QSearchArea.vue';
+import QBanner from '@/components/QBanner.vue';
+import QSectionTitle from '@/components/QSectionTitle.vue';
 import { comunidadeService } from '@/services/comunidades';
 import { vendedorService } from '@/services/vendedores';
 import { produtoService } from '@/services/produtos';
 import { useLocationStore } from '@/stores/location';
-import { watch } from 'vue';
+import { useCartStore } from '@/stores/cart';
 
-// Correção para ícones do Leaflet no Vite
+// Correção para ícones do Leaflet
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
-
 const DefaultIcon = L.icon({
     iconUrl: icon,
     shadowUrl: iconShadow,
@@ -30,17 +33,17 @@ L.Marker.prototype.options.icon = DefaultIcon;
 
 const router = useRouter();
 const locationStore = useLocationStore();
+const cartStore = useCartStore();
 const searchQuery = ref('');
 const activeCategoryId = ref('todos');
-const isCommunityDropdownOpen = ref(false);
 const communities = ref<any[]>([]);
 const nearbySellers = ref<any[]>([]);
 const allProducts = ref<any[]>([]);
 const loading = ref(true);
+const selectedCommunity = ref<any>(null);
 
 const mapContainer = ref<HTMLElement | null>(null);
 let map: L.Map | null = null;
-let userMarker: L.Circle | null = null;
 
 const categories = [
   { id: 'todos', name: 'Todos', icon: '🧺' },
@@ -52,28 +55,6 @@ const categories = [
   { id: 'ovos', name: 'Ovos e Leite', icon: '🥚' },
 ];
 
-const updateMapCenter = (lat: number, lng: number) => {
-  if (!map) return;
-  map.setView([lat, lng], 14);
-  
-  if (userMarker) {
-    userMarker.setLatLng([lat, lng]);
-  } else {
-    userMarker = L.circle([lat, lng], {
-      color: '#1976D2',
-      fillColor: '#2196F3',
-      fillOpacity: 0.5,
-      radius: 150
-    }).addTo(map);
-  }
-};
-
-watch(() => [locationStore.latitude, locationStore.longitude], ([lat, lng]) => {
-  if (lat && lng) {
-    updateMapCenter(lat as number, lng as number);
-  }
-});
-
 onMounted(async () => {
   try {
     const [comunidadesData, vendedoresData, produtosData] = await Promise.all([
@@ -82,10 +63,14 @@ onMounted(async () => {
       produtoService.listarBase()
     ]);
     communities.value = comunidadesData;
-    nearbySellers.value = vendedoresData;
     allProducts.value = produtosData;
 
-    // Inicializa o mapa pequeno da home
+    // Busca detalhes de cada vendedor para ter acesso aos seus produtos reais
+    const detailedSellers = await Promise.all(
+      vendedoresData.map((v: any) => vendedorService.getPorId(v.id))
+    );
+    nearbySellers.value = detailedSellers;
+
     if (mapContainer.value) {
       map = L.map(mapContainer.value, {
         zoomControl: false,
@@ -97,22 +82,20 @@ onMounted(async () => {
 
       communities.value.forEach(comm => {
         if (comm.latitude && comm.longitude) {
-          L.marker([comm.latitude, comm.longitude]).addTo(map!);
+          const marker = L.marker([comm.latitude, comm.longitude]).addTo(map!);
+          marker.bindPopup(`
+            <div style="padding: 5px; font-family: 'Inter', sans-serif;">
+              <b style="color: #01A66F;">${comm.nome}</b><br>
+              <button onclick="window.location.href='/community/${comm.id}'" style="background:#01A66F; color:white; border:none; padding:4px 8px; border-radius:4px; margin-top:5px; cursor:pointer; width:100%; font-weight:bold;">VER PRODUTOS</button>
+            </div>
+          `);
         }
       });
 
-      if (locationStore.latitude && locationStore.longitude) {
-        updateMapCenter(locationStore.latitude, locationStore.longitude);
-      } else {
-        const markers = communities.value
-          .filter(c => c.latitude && c.longitude)
-          .map(c => [c.latitude, c.longitude] as L.LatLngExpression);
-        
-        if (markers.length > 0) {
-          const bounds = L.latLngBounds(markers);
-          map.fitBounds(bounds, { padding: [20, 20] });
-        }
-      }
+      const markers = communities.value
+        .filter(c => c.latitude && c.longitude)
+        .map(c => [c.latitude, c.longitude] as L.LatLngExpression);
+      if (markers.length > 0) map.fitBounds(L.latLngBounds(markers), { padding: [30, 30] });
     }
   } catch (error) {
     console.error('Erro ao carregar dados:', error);
@@ -121,49 +104,71 @@ onMounted(async () => {
   }
 });
 
-onBeforeUnmount(() => {
-  if (map) map.remove();
-});
+onBeforeUnmount(() => { if (map) map.remove(); });
 
-// Mapeamento dos produtos para o formato dos componentes
 const mappedProducts = computed(() => {
-  return allProducts.value.map(p => ({
-    id: p.id,
-    name: p.nome,
-    producer: "Quitanda Local",
-    price: "R$ 0,00", // Preço base ou a consultar
-    image: p.imagem_url || 'https://via.placeholder.com/150',
-    categoria: p.categoria
-  }));
+  // Tenta extrair produtos reais dos vendedores para permitir adicionar ao carrinho
+  const productsWithSellers: any[] = [];
+  
+  nearbySellers.value.forEach(seller => {
+    if (seller.produtos_vendedores) {
+      seller.produtos_vendedores.forEach((pv: any) => {
+        productsWithSellers.push({
+          id: pv.produto_id,
+          produto_vendedor_id: pv.id,
+          vendedor_id: seller.id,
+          name: pv.produto_nome,
+          producer: seller.nome_fantasia,
+          price: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(pv.preco),
+          rawPrice: pv.preco,
+          image: pv.imagem_url || 'https://via.placeholder.com/150',
+          categoria: pv.categoria || 'outros'
+        });
+      });
+    }
+  });
+
+  if (productsWithSellers.length === 0) {
+    return allProducts.value.map(p => ({
+      id: p.id,
+      name: p.nome,
+      producer: "Quitanda Local",
+      price: "A consultar",
+      image: p.imagem_url || 'https://via.placeholder.com/150',
+      categoria: p.categoria
+    }));
+  }
+
+  return productsWithSellers;
 });
 
-// Filtros por categoria real do banco usando os produtos mapeados
+const handleAddToCart = (product: any) => {
+  cartStore.addItem({
+    produto_id: product.id,
+    produto_vendedor_id: product.produto_vendedor_id,
+    vendedor_id: product.vendedor_id,
+    nome: product.name,
+    preco: product.rawPrice,
+    imagem_url: product.image
+  });
+};
+
 const filteredProducts = computed(() => {
   let filtered = mappedProducts.value;
-  
-  if (activeCategoryId.value !== 'todos') {
-    filtered = filtered.filter(p => p.categoria === activeCategoryId.value);
-  }
-  
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase();
-    filtered = filtered.filter(p => p.name.toLowerCase().includes(query));
-  }
-  
+  if (activeCategoryId.value !== 'todos') filtered = filtered.filter(p => p.categoria === activeCategoryId.value);
+  if (searchQuery.value) filtered = filtered.filter(p => p.name.toLowerCase().includes(searchQuery.value.toLowerCase()));
   return filtered;
 });
 
 const artesanais = computed(() => filteredProducts.value.filter(p => p.categoria === 'artesanais'));
-const bolos = computed(() => filteredProducts.value.filter(p => p.categoria === 'bolos'));
 const frutas = computed(() => filteredProducts.value.filter(p => p.categoria === 'frutas'));
-const outros = computed(() => filteredProducts.value.filter(p => !['artesanais', 'bolos', 'frutas'].includes(p.categoria)));
+const bolos = computed(() => filteredProducts.value.filter(p => p.categoria === 'bolos'));
+const outros = computed(() => filteredProducts.value.filter(p => !['artesanais', 'frutas', 'bolos'].includes(p.categoria)));
 
-const goToCommunity = (id: string) => {
-  router.push(`/community/${id}`);
-};
-
-const handleCategorySelect = (id: string) => {
-  activeCategoryId.value = id;
+const handleCategorySelect = (id: string) => { activeCategoryId.value = id; };
+const goToCommunity = (id: string) => { router.push(`/community/${id}`); };
+const goToProducer = (id: string) => { 
+  if (id) router.push(`/producer/${id}`); 
 };
 </script>
 
@@ -173,140 +178,181 @@ const handleCategorySelect = (id: string) => {
 
     <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-1">
       
-      <!-- Search Area -->
-      <div class="flex flex-col md:flex-row gap-4 mb-16">
-        <div class="relative">
-          <button 
-            @click="isCommunityDropdownOpen = !isCommunityDropdownOpen"
-            class="flex items-center justify-between gap-4 px-4 py-3 bg-[#B2F5D1] rounded-lg text-[#01A66F] font-medium min-w-[180px]"
-          >
-            Comunidades
-            <ChevronDown :size="18" />
-          </button>
-          <div v-if="isCommunityDropdownOpen" class="absolute top-full left-0 mt-1 w-full bg-white border border-gray-100 rounded-lg shadow-xl z-50 overflow-hidden">
-            <button v-for="c in communities" :key="c.id" @click="goToCommunity(c.id)" class="w-full text-left px-4 py-3 hover:bg-gray-50 text-sm text-gray-700 font-bold border-b border-gray-50 last:border-0">
-              {{ c.nome }}
-            </button>
-          </div>
-        </div>
-
-        <div class="flex-1 relative">
-          <input 
-            type="text" 
-            v-model="searchQuery"
-            placeholder="Pesquisar"
-            class="w-full bg-[#B2F5D1] border-none rounded-lg py-3 pl-12 pr-4 outline-none text-[#01A66F] placeholder-[#01A66F]/60"
-          />
-          <Search class="absolute left-4 top-3.5 text-[#01A66F]" :size="20" />
-        </div>
-      </div>
+      <!-- Área de Pesquisa -->
+      <QSearchArea v-model="searchQuery">
+        <template #prefix>
+          <Menu as="div" class="relative">
+            <MenuButton class="flex items-center justify-between gap-4 px-6 py-3 bg-[#B2F5D1] rounded-lg text-[#01A66F] font-bold min-w-[200px] h-full hover:bg-[#a7f3d0] transition-colors focus:outline-none">
+              <span class="truncate">{{ selectedCommunity ? selectedCommunity.nome : 'Comunidades' }}</span>
+              <ChevronDown :size="18" />
+            </MenuButton>
+            
+            <transition enter-active-class="transition duration-100 ease-out" enter-from-class="transform scale-95 opacity-0" enter-to-class="transform scale-100 opacity-100" leave-active-class="transition duration-75 ease-in" leave-from-class="transform scale-100 opacity-100" leave-to-class="transform scale-95 opacity-0">
+              <MenuItems class="absolute left-0 mt-2 w-56 origin-top-left divide-y divide-gray-100 rounded-lg bg-white shadow-lg ring-1 ring-black/5 focus:outline-none z-50">
+                <div class="px-1 py-1">
+                  <MenuItem v-for="c in communities" :key="c.id" v-slot="{ active }">
+                    <button
+                      @click="goToCommunity(c.id)"
+                      :class="[
+                        active ? 'bg-[#01A66F] text-white' : 'text-gray-900',
+                        'group flex w-full items-center rounded-md px-4 py-2 text-sm font-bold'
+                      ]"
+                    >
+                      {{ c.nome }}
+                    </button>
+                  </MenuItem>
+                </div>
+              </MenuItems>
+            </transition>
+          </Menu>
+        </template>
+      </QSearchArea>
 
       <!-- Em Destaque -->
-      <section class="mb-16 text-center">
-        <h2 class="text-xl font-bold text-gray-800 mb-8 uppercase tracking-widest">Em Destaque</h2>
-        <div class="flex flex-wrap justify-center gap-8 md:gap-16">
+      <section class="mb-16 md:mb-20">
+        <h2 class="text-xl md:text-2xl font-black text-center text-gray-900 mb-8 md:mb-12">Em Destaque</h2>
+        <div class="flex flex-wrap justify-center gap-6 md:gap-12">
           <div 
             v-for="comm in communities" 
             :key="comm.id"
             @click="goToCommunity(comm.id)"
             class="flex flex-col items-center cursor-pointer group"
           >
-            <div class="w-24 h-24 md:w-32 md:h-32 bg-gray-200 rounded-full mb-3 overflow-hidden border-4 border-transparent group-hover:border-[#B2F5D1] transition-all shadow-sm">
-              <img :src="comm.imagem_url || 'https://via.placeholder.com/150'" class="w-full h-full object-cover" />
+            <div class="w-20 h-20 md:w-28 md:h-28 rounded-full mb-3 bg-[#d9d9d9] flex items-center justify-center overflow-hidden transition-all shadow-sm">
+              <img v-if="comm.imagem_url" :src="comm.imagem_url" class="w-full h-full object-cover" />
             </div>
-            <span class="text-xs font-bold text-gray-700 max-w-[100px] leading-tight">{{ comm.nome }}</span>
+            <span class="text-[10px] md:text-xs font-black text-gray-900 uppercase text-center max-w-[100px] leading-tight group-hover:text-[#01A66F] transition-colors">{{ comm.nome }}</span>
           </div>
         </div>
       </section>
 
       <!-- Main Banner -->
-      <section class="relative h-[300px] md:h-[450px] rounded-3xl overflow-hidden mb-20 shadow-lg border border-gray-100">
-        <img src="https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?w=1200&q=80" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end justify-center p-12">
-          <p class="text-white text-xl md:text-3xl font-medium text-center max-w-3xl leading-snug">
-            Aproximando saúde e produtos de qualidade para você
+      <section class="relative h-[250px] md:h-[350px] rounded-[32px] overflow-hidden mb-20 shadow-sm border border-gray-100 flex items-end">
+        <img src="https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?w=1200&q=80" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-white/90 via-white/20 to-transparent"></div>
+        <div class="relative z-10 w-full pb-8 px-6 text-center">
+          <p class="text-[#01A66F] text-lg md:text-2xl font-black max-w-2xl mx-auto leading-tight">
+            Aproximando saude e produtos de qualidade para você
           </p>
+        </div>
+      </section>
+
+      <!-- Quem Somos -->
+      <section id="quem-somos" class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center mb-24">
+        <!-- Imagem / Colagem -->
+        <div class="relative h-[400px] md:h-[500px] rounded-[3rem] overflow-hidden shadow-lg group">
+          <img src="https://images.unsplash.com/photo-1595113316349-9fa4eb24f884?w=800&q=80" alt="Produtor Local" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+          <div class="absolute inset-0 bg-[#01A66F]/10"></div>
+          
+          <!-- Elemento flutuante de design -->
+          <div class="absolute bottom-8 left-8 right-8 bg-white/90 backdrop-blur-md p-6 rounded-3xl shadow-xl border border-white/50">
+             <div class="flex items-center gap-4">
+                <div class="bg-[#B2F5D1] w-12 h-12 flex items-center justify-center rounded-full text-[#01A66F] shrink-0">
+                   <HeartHandshake :size="24" />
+                </div>
+                <div>
+                  <p class="text-sm font-black text-gray-900">Apoiando famílias</p>
+                  <p class="text-xs text-gray-500 font-semibold mt-0.5">Fortalecendo comunidades ativas</p>
+                </div>
+             </div>
+          </div>
+        </div>
+
+        <!-- Conteúdo Textual -->
+        <div>
+          <div class="inline-block px-4 py-1.5 bg-gray-100 text-gray-600 font-bold text-[10px] uppercase tracking-widest rounded-full mb-6">
+            Nossa História
+          </div>
+          
+          <h2 class="text-3xl md:text-5xl font-black text-gray-900 leading-[1.1] tracking-tight mb-6">
+            Conectando quem <span class="text-[#01A66F]">planta</span> direto a quem <span class="text-[#01A66F]">consome.</span>
+          </h2>
+          
+          <p class="text-gray-500 text-base md:text-lg leading-relaxed mb-10 font-medium">
+            Nascemos do desejo de valorizar o pequeno produtor e levar alimento de verdade para a sua mesa. Na Quitanda, eliminamos os atravessadores, garantindo que o valor justo chegue a quem realmente cultiva a terra.
+          </p>
+
+          <div class="space-y-6">
+            <div class="flex items-start gap-4">
+               <div class="bg-gray-50 p-3 rounded-2xl text-[#01A66F] border border-gray-100 shrink-0">
+                  <Sprout :size="22" />
+               </div>
+               <div>
+                  <h4 class="text-base font-black text-gray-900">100% Fresco e Natural</h4>
+                  <p class="text-sm text-gray-500 mt-1">Alimentos colhidos no dia, direto da horta comunitária.</p>
+               </div>
+            </div>
+            
+            <div class="flex items-start gap-4">
+               <div class="bg-gray-50 p-3 rounded-2xl text-[#01A66F] border border-gray-100 shrink-0">
+                  <Handshake :size="22" />
+               </div>
+               <div>
+                  <h4 class="text-base font-black text-gray-900">Comércio Justo</h4>
+                  <p class="text-sm text-gray-500 mt-1">O valor da sua compra fortalece a economia da comunidade.</p>
+               </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+               <div class="bg-gray-50 p-3 rounded-2xl text-[#01A66F] border border-gray-100 shrink-0">
+                  <Leaf :size="22" />
+               </div>
+               <div>
+                  <h4 class="text-base font-black text-gray-900">Produção Sustentável</h4>
+                  <p class="text-sm text-gray-500 mt-1">Respeito ao meio ambiente e práticas de agroecologia.</p>
+               </div>
+            </div>
+          </div>
         </div>
       </section>
 
       <!-- Melhores Produtos -->
       <section class="mb-20">
-        <h2 class="text-2xl font-bold text-gray-800 mb-1">Melhores Produtos</h2>
-        <p class="text-gray-400 text-sm mb-12 font-medium italic">Veja produtos caseiros e saborosos pertinho de você</p>
+        <h2 class="text-xl md:text-2xl font-black text-gray-900 mb-1">Melhores Produtos</h2>
+        <p class="text-gray-500 text-xs mb-12">Veja produtos caseiros e saborosos pertinho de você</p>
 
-        <!-- Filtro de Categorias -->
-        <QCategoryFilter 
-          :categories="categories" 
-          :activeCategory="activeCategoryId"
-          @select="handleCategorySelect"
-        />
-
-        <!-- Exibição por Categorias (Quando 'todos' está selecionado) -->
-        <div v-if="activeCategoryId === 'todos'">
-          <!-- Artesanais -->
-          <div v-if="artesanais.length > 0" class="mb-16">
-            <h3 class="text-center text-lg font-bold text-gray-700 mb-8 uppercase tracking-[0.2em]">Artesanais</h3>
-            <QProductGrid :products="artesanais" />
-          </div>
-
-          <!-- Bolos -->
-          <div v-if="bolos.length > 0" class="mb-16">
-            <h3 class="text-center text-lg font-bold text-gray-700 mb-8 uppercase tracking-[0.2em]">Bolos e Pães Caseiros</h3>
-            <QProductGrid :products="bolos" />
-          </div>
-
-          <!-- Frutas -->
-          <div v-if="frutas.length > 0" class="mb-16">
-            <h3 class="text-center text-lg font-bold text-gray-700 mb-8 uppercase tracking-[0.2em]">Frutas da Estação</h3>
-            <QProductGrid :products="frutas" />
-          </div>
-
-          <!-- Outros -->
-          <div v-if="outros.length > 0" class="mb-16">
-            <h3 class="text-center text-lg font-bold text-gray-700 mb-8 uppercase tracking-[0.2em]">Outras Variedades</h3>
-            <QProductGrid :products="outros" />
-          </div>
+        <div v-if="artesanais.length > 0" class="mb-16">
+          <h3 class="text-center text-sm md:text-base font-black text-gray-900 mb-8">Artesanais</h3>
+          <QProductGrid :products="artesanais" @add-to-cart="handleAddToCart" />
+        </div>
+        
+        <div v-if="bolos.length > 0" class="mb-16">
+          <h3 class="text-center text-sm md:text-base font-black text-gray-900 mb-8">Bolos</h3>
+          <QProductGrid :products="bolos" @add-to-cart="handleAddToCart" />
         </div>
 
-        <!-- Exibição Filtrada (Quando uma categoria específica está selecionada) -->
-        <div v-else>
-          <div v-if="filteredProducts.length > 0">
-            <h3 class="text-center text-lg font-bold text-gray-700 mb-8 uppercase tracking-[0.2em]">
-              {{ categories.find(c => c.id === activeCategoryId)?.name }}
-            </h3>
-            <QProductGrid :products="filteredProducts" />
-          </div>
-          <div v-else class="text-center py-20 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
-            <span class="text-4xl mb-4 block">🔍</span>
-            <p class="text-gray-500 font-medium">Nenhum produto encontrado nesta categoria no momento.</p>
-          </div>
+        <div v-if="frutas.length > 0" class="mb-16">
+          <h3 class="text-center text-sm md:text-base font-black text-gray-900 mb-8">Frutas da Estação</h3>
+          <QProductGrid :products="frutas" @add-to-cart="handleAddToCart" />
+        </div>
+
+        <div v-if="outros.length > 0" class="mb-16">
+          <h3 class="text-center text-sm md:text-base font-black text-gray-900 mb-8">Variedades</h3>
+          <QProductGrid :products="outros" @add-to-cart="handleAddToCart" />
         </div>
       </section>
 
-      <!-- Bottom Grid -->
-      <section class="grid grid-cols-1 lg:grid-cols-2 gap-16 mb-20">
+      <!-- Bottom: Mapa e Vendedores -->
+      <section id="vendedores" class="grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 mb-20">
         <div>
-          <h2 class="text-xl font-bold text-gray-800 mb-8">Ver no Mapa</h2>
-          <div class="h-80 bg-gray-50 rounded-3xl overflow-hidden border border-gray-100 shadow-inner relative">
+          <h2 class="text-xl md:text-2xl font-black text-gray-900 mb-6">Ver no Mapa</h2>
+          <div class="h-[250px] md:h-[300px] bg-gray-50 rounded-3xl overflow-hidden border border-gray-100 shadow-sm relative group cursor-pointer" @click="router.push('/map')">
              <div ref="mapContainer" class="absolute inset-0 z-0"></div>
-             <!-- Loading Overlay para o mini mapa -->
-             <div v-if="loading" class="absolute inset-0 bg-gray-50 flex items-center justify-center z-10">
-                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#01A66F]"></div>
-             </div>
           </div>
         </div>
 
         <div>
-          <h2 class="text-xl font-bold text-gray-800 mb-8 font-black uppercase tracking-tight">Vendedores Perto de Você</h2>
-          <div v-if="loading" class="grid grid-cols-4 gap-4">
-             <div v-for="i in 4" :key="i" class="aspect-square bg-gray-50 animate-pulse rounded-2xl"></div>
+          <h2 class="text-xl md:text-2xl font-black text-gray-900 mb-6">Vendedores Perto de Você</h2>
+          <div v-if="loading" class="grid grid-cols-3 md:grid-cols-4 gap-4 md:gap-6">
+             <div v-for="i in 4" :key="i" class="aspect-square bg-gray-100 animate-pulse rounded-2xl"></div>
           </div>
-          <div v-else class="grid grid-cols-4 gap-6">
+          <div v-else class="grid grid-cols-3 md:grid-cols-4 gap-4 md:gap-6">
             <QProducerCard 
-              v-for="seller in nearbySellers" 
+              v-for="seller in nearbySellers.slice(0, 8)" 
               :key="seller.id" 
               :name="seller.nome_fantasia"
               :image="seller.imagem_url"
+              @click="goToProducer(seller.id)"
             />
           </div>
         </div>
@@ -320,8 +366,5 @@ const handleCategorySelect = (id: string) => {
 
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap');
-
-:deep(h2), :deep(h1), :deep(h3), span {
-  font-family: 'Inter', sans-serif;
-}
+:deep(h1), :deep(h2), :deep(h3), span { font-family: 'Inter', sans-serif; }
 </style>

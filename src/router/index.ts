@@ -2,16 +2,28 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior(to, from, savedPosition) {
+    if (to.hash) {
+      return { el: to.hash, behavior: 'smooth' }
+    }
+    return savedPosition || { top: 0 }
+  },
   routes: [
     {
       path: '/',
       name: 'home',
-      component: () => import('../views/HomeView.vue')
+      component: () => import('../views/AboutView.vue')
+    },
+
+    {
+      path: '/vendedores',
+      name: 'vendedores',
+      component: () => import('../views/SellersView.vue')
     },
     {
-      path: '/login',
-      name: 'login',
-      component: () => import('../views/LoginView.vue')
+      path: '/comunidades',
+      name: 'comunidades',
+      component: () => import('../views/CommunitiesView.vue')
     },
     {
       path: '/community/:id',

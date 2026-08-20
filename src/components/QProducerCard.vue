@@ -4,32 +4,41 @@ interface Props {
   image?: string;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
+const emit = defineEmits(['click']);
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-2 group cursor-pointer w-full">
-    <div class="w-full aspect-square bg-gray-100 rounded-2xl shadow-sm overflow-hidden transition-all group-hover:ring-4 group-hover:ring-[#B2F5D1] border border-gray-50">
+  <div 
+    @click="emit('click')"
+    class="flex flex-col group cursor-pointer w-full"
+  >
+    <div class="w-full aspect-square bg-[#d9d9d9] rounded-2xl shadow-sm overflow-hidden transition-all group-hover:ring-4 group-hover:ring-[#01A66F] relative flex flex-col justify-end">
       <img 
         v-if="image" 
         :src="image" 
         :alt="name" 
-        class="w-full h-full object-cover" 
+        class="absolute inset-0 w-full h-full object-cover z-0" 
       />
-      <div v-else class="w-full h-full flex items-center justify-center bg-gray-50">
-         <span class="text-[8px] text-gray-300 font-bold uppercase">Sem Foto</span>
+      <div v-else class="absolute inset-0 w-full h-full flex items-center justify-center z-0">
+         <span class="text-[8px] text-gray-400 font-bold uppercase">Sem Foto</span>
+      </div>
+      <!-- Gradiente para escurecer o fundo atrás do texto, se tiver imagem -->
+      <div v-if="image" class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-10"></div>
+      
+      <div class="relative z-20 p-2 md:p-3 text-center">
+        <span class="text-[9px] md:text-[11px] font-bold text-gray-800 uppercase tracking-tighter leading-tight line-clamp-2" :class="{'text-white': image}">
+          {{ name }}
+        </span>
       </div>
     </div>
-    <span class="text-[10px] md:text-[11px] font-bold text-gray-600 group-hover:text-[#01A66F] text-center leading-tight line-clamp-1">
-      {{ name }}
-    </span>
   </div>
 </template>
 
 <style scoped>
-.line-clamp-1 {
+.line-clamp-2 {
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

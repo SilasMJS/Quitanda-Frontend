@@ -12,8 +12,8 @@ export const pedidoService = {
     const response = await api.post('/pedidos/', dados);
     return response.data;
   },
-  criarPublico: async (dados: { nome: string; telefone: string; itens: any[] }) => {
-    const response = await api.post('/pedidos/publico', dados);
+  criarPublico: async (dados: { nome: string; telefone: string; forma_pagamento: string; data_retirada: string; observacao?: string; itens: any[] }) => {
+    const response = await api.post('/public/checkout', dados);
     return response.data;
   },
   meusPedidos: async () => {

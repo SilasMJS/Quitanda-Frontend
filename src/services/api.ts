@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Para o site rodando no navegador do seu computador, 'localhost' é o ideal.
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
 console.log('Site conectando à API em:', API_URL);
 

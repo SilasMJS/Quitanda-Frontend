@@ -19,20 +19,26 @@ export const useCartStore = defineStore('cart', () => {
   const totalPrice = computed(() => items.value.reduce((acc, item) => acc + (item.preco * item.quantidade), 0));
 
   const addItem = (product: any) => {
-    // Busca os dados do produto_vendedor (relação no banco)
-    const pvId = product.produto_vendedor_id || product.produtos_vendedores?.[0]?.id;
+    // Busca os dados de identificação única (vínculo entre produto e vendedor)
+    const pvId = product.produto_vendedor_id || product.id || product.produto_id;
     const vId = product.vendedor_id || product.produtos_vendedores?.[0]?.vendedor_id;
+    const pId = product.produto_id || product.id;
+
+    if (!pvId) {
+      console.warn('Tentativa de adicionar produto sem ID de estoque:', product);
+    }
 
     const item: CartItem = {
-      produto_id: product.produto_id || product.id,
+      produto_id: pId,
       vendedor_id: vId,
       produto_vendedor_id: pvId,
-      nome: product.nome,
+      nome: product.nome || product.produto_nome || product.name,
       preco: product.preco || product.produtos_vendedores?.[0]?.preco || 0,
       quantidade: 1,
-      imagem_url: product.imagem_url || product.produtos_vendedores?.[0]?.imagem_url
+      imagem_url: product.imagem_url || product.image || product.produtos_vendedores?.[0]?.imagem_url
     };
 
+    // A chave de unicidade na sacola deve ser o produto_vendedor_id
     const existingItem = items.value.find(i => i.produto_vendedor_id === item.produto_vendedor_id);
     
     if (existingItem) {
@@ -65,6 +71,4 @@ export const useCartStore = defineStore('cart', () => {
     removeItem,
     clearCart
   };
-}, {
-  persist: true // Se você tiver o plugin de persistência habilitado, senão ignorar
 });
