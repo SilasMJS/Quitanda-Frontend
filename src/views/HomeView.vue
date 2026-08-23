@@ -115,7 +115,7 @@ const mappedProducts = computed(() => {
       seller.produtos_vendedores.forEach((pv: any) => {
         productsWithSellers.push({
           id: pv.produto_id,
-          produto_vendedor_id: pv.id,
+          produto_vendedor_id: pv.produto_vendedor_id,
           vendedor_id: seller.id,
           name: pv.produto_nome,
           producer: seller.nome_fantasia,
@@ -218,8 +218,9 @@ const goToProducer = (id: string) => {
             @click="goToCommunity(comm.id)"
             class="flex flex-col items-center cursor-pointer group"
           >
-            <div class="w-20 h-20 md:w-28 md:h-28 rounded-full mb-3 bg-[#d9d9d9] flex items-center justify-center overflow-hidden transition-all shadow-sm">
+            <div class="w-20 h-20 md:w-28 md:h-28 rounded-full mb-3 bg-[#E8F8F0] flex items-center justify-center overflow-hidden transition-all shadow-sm">
               <img v-if="comm.imagem_url" :src="comm.imagem_url" class="w-full h-full object-cover" />
+              <span v-else class="text-3xl font-black text-[#01A66F]">{{ comm.nome ? comm.nome.substring(0,2).toUpperCase() : 'C' }}</span>
             </div>
             <span class="text-[10px] md:text-xs font-black text-gray-900 uppercase text-center max-w-[100px] leading-tight group-hover:text-[#01A66F] transition-colors">{{ comm.nome }}</span>
           </div>

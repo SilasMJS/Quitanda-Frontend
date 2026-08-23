@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { ShoppingCart, Trash2, Plus, Minus, CreditCard, ChevronLeft, CheckCircle2 } from 'lucide-vue-next';
+import { ShoppingCart, Trash2, Plus, Minus, CreditCard, ChevronLeft, CheckCircle2, X } from 'lucide-vue-next';
 import Header from '@/components/Header.vue';
 import Footer from '@/components/Footer.vue';
 import { useCartStore } from '@/stores/cart';
@@ -24,6 +24,20 @@ const form = ref({
 
 const formatPrice = (value: number) => {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+};
+
+const formatPhone = (e: Event) => {
+  let v = (e.target as HTMLInputElement).value;
+  v = v.replace(/\D/g, "");
+  if (v.length > 11) v = v.substring(0, 11);
+  
+  if (v.length > 2) {
+    v = v.replace(/^(\d{2})(\d)/g, "($1) $2");
+  }
+  if (v.length > 9) {
+    v = v.replace(/(\d)(\d{4})$/, "$1-$2");
+  }
+  form.value.telefone = v;
 };
 
 const handleFinalizeReservation = async () => {
@@ -90,7 +104,7 @@ const handleFinalizeReservation = async () => {
               <img :src="item.imagem_url" class="w-24 h-24 rounded-2xl object-cover" />
               <div class="flex-1">
                 <h3 class="font-black text-gray-800 text-lg uppercase tracking-tight">{{ item.nome }}</h3>
-                <p class="text-xs text-gray-400 font-bold uppercase">Quitanda Local</p>
+                <p class="text-xs text-gray-400 font-bold uppercase">{{ item.vendedor_nome || 'Quitanda Local' }}</p>
                 <p class="text-[#01A66F] font-black text-xl mt-1">{{ formatPrice(item.preco) }}</p>
               </div>
               
@@ -146,7 +160,10 @@ const handleFinalizeReservation = async () => {
     <div v-if="isCheckoutModalOpen" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" @click="isCheckoutModalOpen = false"></div>
        <div class="relative bg-white w-full max-w-lg rounded-[3rem] p-10 shadow-2xl overflow-hidden">
-          <div class="flex items-center gap-4 mb-8">
+          <button @click="isCheckoutModalOpen = false" class="absolute top-6 right-6 p-2 text-gray-400 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors">
+            <X :size="24" />
+          </button>
+          <div class="flex items-center gap-4 mb-8 pr-12">
              <div class="bg-[#B2F5D1] p-3 rounded-2xl text-[#01A66F]">
                 <ShoppingCart :size="24" />
              </div>
@@ -160,7 +177,7 @@ const handleFinalizeReservation = async () => {
              </div>
              <div>
                 <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Seu Telefone / WhatsApp</label>
-                <input v-model="form.telefone" type="tel" placeholder="(00) 00000-0000" class="w-full bg-gray-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#01A66F] transition-all" />
+                <input v-model="form.telefone" @input="formatPhone" type="tel" placeholder="(00) 00000-0000" class="w-full bg-gray-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#01A66F] transition-all" />
              </div>
              <div>
                 <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Quando vai retirar?</label>

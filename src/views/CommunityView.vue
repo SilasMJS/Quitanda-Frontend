@@ -40,11 +40,12 @@ const handleAddToCart = (item: any) => {
   if (pv) {
     cartStore.addItem({
       produto_id: item.produto_id,
-      produto_vendedor_id: pv.id,
+      produto_vendedor_id: pv.produto_vendedor_id,
       vendedor_id: pv.vendedor_id,
       nome: item.nome,
       preco: pv.preco,
-      imagem_url: pv.imagem_url
+      imagem_url: pv.imagem_url,
+      vendedor_nome: pv.vendedor_nome
     });
   }
 };

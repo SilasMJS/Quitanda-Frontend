@@ -9,6 +9,7 @@ export interface CartItem {
   preco: number;
   quantidade: number;
   imagem_url: string;
+  vendedor_nome?: string;
 }
 
 export const useCartStore = defineStore('cart', () => {
@@ -35,7 +36,8 @@ export const useCartStore = defineStore('cart', () => {
       nome: product.nome || product.produto_nome || product.name,
       preco: product.preco || product.produtos_vendedores?.[0]?.preco || 0,
       quantidade: 1,
-      imagem_url: product.imagem_url || product.image || product.produtos_vendedores?.[0]?.imagem_url
+      imagem_url: product.imagem_url || product.image || product.produtos_vendedores?.[0]?.imagem_url,
+      vendedor_nome: product.vendedor_nome || product.producer || "Quitanda Local"
     };
 
     // A chave de unicidade na sacola deve ser o produto_vendedor_id

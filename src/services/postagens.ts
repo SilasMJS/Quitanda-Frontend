@@ -2,6 +2,7 @@ import api from './api';
 
 export interface Postagem {
   id: string;
+  usuario_id: string;
   legenda: string;
   imagem_url: string;
   tipo_midia: string;

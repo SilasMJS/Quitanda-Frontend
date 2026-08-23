@@ -4,6 +4,7 @@ interface Props {
   author: string;
   text: string;
   image?: string;
+  type?: string;
 }
 
 defineProps<Props>();
@@ -13,7 +14,8 @@ defineProps<Props>();
   <div class="flex flex-col group cursor-pointer">
     <div class="relative">
       <div class="w-full aspect-[4/5] bg-gray-200 rounded-2xl mb-4 shadow-sm overflow-hidden">
-        <img v-if="image" :src="image" :alt="author" class="w-full h-full object-cover transition-transform group-hover:scale-105" />
+        <video v-if="image && type === 'VIDEO'" :src="image" class="w-full h-full object-cover" controls preload="metadata"></video>
+        <img v-else-if="image" :src="image" :alt="author" class="w-full h-full object-cover transition-transform group-hover:scale-105" />
       </div>
       <span class="absolute top-4 right-4 text-[10px] font-bold text-gray-500 bg-white/80 px-2 py-1 rounded-md">{{ date }}</span>
     </div>

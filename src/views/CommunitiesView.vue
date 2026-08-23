@@ -37,34 +37,36 @@ const goToCommunity = (id: string) => {
   <div class="min-h-screen bg-white flex flex-col font-sans">
     <Header />
 
-    <!-- Minimal Hero Header -->
-    <section class="bg-gray-50 pt-16 pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden border-b border-gray-100">
-      <!-- Decoração de fundo sutil -->
-      <div class="absolute top-0 right-0 w-96 h-96 bg-[#01A66F]/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-      
-      <div class="max-w-7xl mx-auto relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
+    <!-- Friendly Pastel Hero Header -->
+    <section class="bg-[#F0FAF5] pt-16 pb-20 px-4 sm:px-6 lg:px-8 border-b border-[#E8F8F0] relative overflow-hidden">
+      <!-- Decorações Amigáveis -->
+      <div class="absolute inset-0 opacity-40" style="background-image: radial-gradient(#01A66F 1px, transparent 1px); background-size: 40px 40px;"></div>
+      <div class="absolute top-0 right-0 w-80 h-80 bg-[#B2F5D1]/40 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2"></div>
+      <div class="absolute bottom-0 left-0 w-96 h-96 bg-[#40C993]/20 rounded-full blur-[100px] translate-y-1/3 -translate-x-1/4"></div>
+
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10 relative z-10">
         <div class="flex-1 text-center md:text-left">
-          <div class="inline-flex items-center gap-2 bg-[#B2F5D1] text-[#01A66F] px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest mb-6">
+          <div class="inline-flex items-center gap-2 bg-white text-[#01A66F] px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest mb-6 border border-[#B2F5D1] shadow-sm">
             <MapPin :size="14" /> Cooperativas
           </div>
           <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-gray-900 tracking-tight mb-6 leading-[1.1]">
             Comunidades <br class="hidden md:block"/> parceiras
           </h1>
-          <p class="text-gray-500 font-medium text-base md:text-lg max-w-xl mx-auto md:mx-0">
+          <p class="text-gray-600 font-medium text-base md:text-lg max-w-xl mx-auto md:mx-0">
             Encontre polos de agricultura familiar próximos a você e descubra uma variedade de produtos frescos de produtores unidos.
           </p>
         </div>
         
         <div class="w-full md:w-[400px]">
-           <div class="relative h-14 bg-white rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden flex items-center pr-2 transition-all focus-within:shadow-[0_8px_30px_rgba(1,166,111,0.15)] focus-within:border-[#01A66F]/30">
-              <Search :size="20" class="absolute left-5 text-gray-400" />
+           <div class="relative h-14 bg-white/90 backdrop-blur-sm rounded-[2rem] shadow-[0_10px_40px_rgba(1,166,111,0.1)] border border-white overflow-hidden flex items-center pr-2 transition-all focus-within:ring-2 focus-within:ring-[#B2F5D1] focus-within:bg-white">
+              <Search :size="20" class="absolute left-5 text-[#01A66F]" />
               <input 
                 v-model="searchQuery"
                 type="text" 
                 placeholder="Qual bairro ou comunidade?" 
                 class="w-full h-full bg-transparent pl-14 pr-4 text-sm font-bold text-gray-900 focus:outline-none placeholder:font-medium placeholder:text-gray-400"
               >
-              <button class="w-10 h-10 bg-[#01A66F] rounded-full text-white flex items-center justify-center shrink-0 hover:bg-[#008f5d] transition-colors">
+              <button class="w-10 h-10 bg-[#FFB300] rounded-full text-white flex items-center justify-center shrink-0 hover:bg-[#FFA000] transition-colors shadow-sm">
                 <ChevronRight :size="20" />
               </button>
            </div>

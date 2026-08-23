@@ -54,31 +54,32 @@ const goToProducer = (id: string) => {
   <div class="min-h-screen bg-gray-50 flex flex-col font-sans">
     <Header />
 
-    <!-- Hero Header Especial -->
-    <section class="bg-gray-900 pt-12 pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      <div class="absolute inset-0 bg-[#01A66F]/10"></div>
-      <!-- Círculos decorativos -->
-      <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-[#01A66F] blur-3xl opacity-20"></div>
-      <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-[#B2F5D1] blur-3xl opacity-10"></div>
-      
-      <div class="max-w-7xl mx-auto relative z-10 flex flex-col items-center text-center">
-        <div class="bg-[#01A66F]/20 text-[#B2F5D1] px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest mb-6 inline-flex items-center gap-2 border border-[#01A66F]/30">
-          <Store :size="14" /> Produtores Locais
+    <!-- Friendly Pastel Hero Header -->
+    <section class="bg-[#F0FAF5] pt-16 pb-20 px-4 sm:px-6 lg:px-8 border-b border-[#E8F8F0] relative overflow-hidden">
+      <!-- Decorações Amigáveis -->
+      <div class="absolute inset-0 opacity-40" style="background-image: radial-gradient(#01A66F 1px, transparent 1px); background-size: 40px 40px;"></div>
+      <div class="absolute top-0 left-0 w-80 h-80 bg-[#B2F5D1]/40 rounded-full blur-[80px] -translate-y-1/2 -translate-x-1/2"></div>
+      <div class="absolute bottom-0 right-0 w-96 h-96 bg-[#40C993]/20 rounded-full blur-[100px] translate-y-1/3 translate-x-1/4"></div>
+
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10 relative z-10">
+        <div class="flex-1 text-center md:text-left">
+          <div class="inline-flex items-center gap-2 bg-white text-[#01A66F] px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest mb-6 border border-[#B2F5D1] shadow-sm">
+            <Store :size="14" /> Produtores Locais
+          </div>
+          <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-gray-900 tracking-tight mb-6 leading-[1.1]">
+            Vendedores <br class="hidden md:block"/> parceiros
+          </h1>
+          <p class="text-gray-600 font-medium text-base md:text-lg max-w-xl mx-auto md:mx-0">
+            Conheça as mãos de quem planta e colhe os alimentos que chegam à sua mesa com qualidade e frescor.
+          </p>
         </div>
-        <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight mb-6">
-          Vendedores parceiros
-        </h1>
-        <p class="text-gray-400 font-medium text-base md:text-lg max-w-2xl">
-          Conheça as famílias e produtores que cultivam os alimentos frescos que chegam à sua mesa. Apoie o comércio local!
-        </p>
       </div>
     </section>
 
-    <!-- Main Content que sobrepõe o header -->
-    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex-1 -mt-10 relative z-20 pb-20">
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex-1 py-10 relative z-20">
       
-      <!-- Barra de Filtros Flutuante -->
-      <div class="bg-white rounded-[2rem] p-4 shadow-xl border border-gray-100 flex flex-col md:flex-row items-center gap-4 mb-12">
+      <!-- Barra de Filtros -->
+      <div class="bg-white rounded-[2rem] p-4 shadow-sm border border-gray-100 flex flex-col md:flex-row items-center gap-4 mb-12">
         <!-- Search -->
         <div class="relative w-full md:flex-1 h-12">
            <Search :size="20" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
