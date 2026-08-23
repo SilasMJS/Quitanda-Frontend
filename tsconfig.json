@@ -1,4 +1,4 @@
-{
+﻿{
   "compilerOptions": {
     "target": "ESNext",
     "useDefineForClassFields": true,
@@ -12,7 +12,7 @@
     "lib": ["ESNext", "DOM"],
     "skipLibCheck": true,
     "noEmit": true,
-    "baseUrl": ".",
+    "baseUrl": ".", "ignoreDeprecations": "6.0",
     "paths": {
       "@/*": ["src/*"]
     }
