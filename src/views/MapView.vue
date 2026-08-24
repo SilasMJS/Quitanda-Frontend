@@ -127,6 +127,14 @@ const loading = ref(true);
 
 const markers = ref<Map<string, L.Marker>>(new Map());
 
+const getCoordinates = (item: any): L.LatLngTuple | null => {
+  const latitude = Number(item.latitude ?? item.endereco?.latitude);
+  const longitude = Number(item.longitude ?? item.endereco?.longitude);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return null;
+  return [latitude, longitude];
+};
+
 
 
 
@@ -140,7 +148,7 @@ const updateMapCenter = (lat: number, lng: number, zoom: number = 14) => {
   map.setView([lat, lng], zoom);
 
 
-  
+
 
 
   if (userMarker) {
@@ -200,10 +208,10 @@ watch(() => [locationStore.latitude, locationStore.longitude], ([lat, lng]) => {
 const focusCommunity = (comm: any) => {
 
 
-  if (comm.latitude && comm.longitude && map) {
+  if (getCoordinates(comm) && map) {
 
 
-    map.setView([comm.latitude, comm.longitude], 16, { animate: true, duration: 1 });
+    map.setView(getCoordinates(comm)!, 16, { animate: true, duration: 1 });
 
 
     const marker = markers.value.get(comm.id);
@@ -245,7 +253,7 @@ onMounted(async () => {
     sellers.value = sellersData;
 
 
-    
+
 
 
     if (mapContainer.value) {
@@ -284,10 +292,10 @@ onMounted(async () => {
       communities.value.forEach(comm => {
 
 
-        if (comm.latitude && comm.longitude) {
+        if (getCoordinates(comm)) {
 
 
-          const marker = L.marker([comm.latitude, comm.longitude])
+          const marker = L.marker(getCoordinates(comm)!)
 
 
             .addTo(map!)
@@ -335,10 +343,10 @@ onMounted(async () => {
       sellers.value.forEach(vend => {
 
 
-        if (vend.latitude && vend.longitude) {
+        if (getCoordinates(vend)) {
 
 
-          const marker = L.marker([vend.latitude, vend.longitude], { icon: VendorIcon })
+          const marker = L.marker(getCoordinates(vend)!, { icon: VendorIcon })
 
 
             .addTo(map!)
@@ -390,30 +398,21 @@ onMounted(async () => {
 
 
         const validComms = communities.value
-
-
-          .filter(c => c.latitude && c.longitude)
-
-
-          .map(c => [c.latitude, c.longitude] as L.LatLngExpression);
-
+          .map(getCoordinates)
+          .filter((coordinates): coordinates is L.LatLngTuple => coordinates !== null);
 
         const validSellers = sellers.value
+          .map(getCoordinates)
+          .filter((coordinates): coordinates is L.LatLngTuple => coordinates !== null);
 
 
-          .filter(s => s.latitude && s.longitude)
 
-
-          .map(s => [s.latitude, s.longitude] as L.LatLngExpression);
-
-
-          
 
 
         const allMarkers = [...validComms, ...validSellers];
 
 
-        
+
 
 
         if (allMarkers.length > 0) {
@@ -506,7 +505,7 @@ onBeforeUnmount(() => {
       <div class="w-full md:w-[400px] lg:w-[450px] bg-white border-t md:border-t-0 md:border-r border-gray-100 flex flex-col h-[50vh] md:h-full shrink-0 z-10 order-2 md:order-1 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] md:shadow-none">
 
 
-        
+
 
 
         <!-- Header da Sidebar -->
@@ -551,16 +550,16 @@ onBeforeUnmount(() => {
           </div>
 
 
-          
 
 
-          <div 
+
+          <div
 
 
             v-else
 
 
-            v-for="comm in communities" 
+            v-for="comm in communities"
 
 
             :key="comm.id"
@@ -587,7 +586,7 @@ onBeforeUnmount(() => {
             </div>
 
 
-            
+
 
 
             <div class="flex-1">
@@ -599,7 +598,7 @@ onBeforeUnmount(() => {
               <p class="text-[11px] text-gray-500 line-clamp-2 leading-relaxed mb-2 font-medium">{{ comm.descricao_curta }}</p>
 
 
-              <button 
+              <button
 
 
                 @click.stop="router.push(`/community/${comm.id}`)"
@@ -635,7 +634,7 @@ onBeforeUnmount(() => {
         <div class="p-4 bg-white border-t border-gray-100 md:hidden">
 
 
-           <button 
+           <button
 
 
              @click="router.push('/')"
@@ -695,7 +694,7 @@ onBeforeUnmount(() => {
         <!-- Floating Find My Location -->
 
 
-        <button 
+        <button
 
 
            @click="locationStore.detectLocation()"
