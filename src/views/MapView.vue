@@ -92,8 +92,10 @@ const getCoordinates = (item: any): L.LatLngTuple | null => {
     item.endereco ?? item.localizacao ?? item.comunidade?.endereco ?? item.comunidade;
   const latitudeValue = item.latitude ?? item.lat ?? location?.latitude ?? location?.lat;
   const longitudeValue = item.longitude ?? item.lng ?? location?.longitude ?? location?.lng;
-  const latitude = Number(String(latitudeValue ?? "").replace(",", "."));
-  const longitude = Number(String(longitudeValue ?? "").replace(",", "."));
+  if (latitudeValue === undefined || latitudeValue === null) return null;
+  if (longitudeValue === undefined || longitudeValue === null) return null;
+  const latitude = Number(String(latitudeValue).replace(",", "."));
+  const longitude = Number(String(longitudeValue).replace(",", "."));
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
   if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return null;
   return [latitude, longitude];
