@@ -69,9 +69,11 @@ const handleFinalizeReservation = async () => {
     isCheckoutModalOpen.value = false;
     isSuccessModalOpen.value = true;
     cartStore.clearCart();
-  } catch (error) {
+  } catch (error: any) {
     console.error('Erro ao realizar reserva:', error);
-    alert('Erro ao processar sua reserva. Tente novamente.');
+    const msg = error?.response?.data?.detail || error?.response?.data?.mensagem
+      || 'Erro ao processar sua reserva. Tente novamente.';
+    alert(msg);
   } finally {
     loading.value = false;
   }
