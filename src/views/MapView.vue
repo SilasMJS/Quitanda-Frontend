@@ -11,7 +11,7 @@ import InitialsAvatar from '@/components/InitialsAvatar.vue';
 import { useRouter } from 'vue-router';
 
 
-import { RotateCcw, MapPin, ChevronRight, Store, Search, Leaf } from 'lucide-vue-next';
+import { RotateCcw, MapPin, ChevronRight, Store, Search, Leaf, Users } from 'lucide-vue-next';
 
 
 import L from 'leaflet';
@@ -129,6 +129,17 @@ const loading = ref(true);
 
 
 const markers = ref<Map<string, L.Marker>>(new Map());
+const activeFilter = ref<'todos' | 'comunidades' | 'vendedores'>('todos');
+let markerLayer: L.LayerGroup | null = null;
+const mapFilters = [
+  { id: 'todos' as const, label: 'Todos', icon: MapPin },
+  { id: 'comunidades' as const, label: 'Comunidades', icon: Users },
+  { id: 'vendedores' as const, label: 'Vendedores', icon: Store }
+];
+
+const setFilter = (filter: typeof activeFilter.value) => {
+  activeFilter.value = filter;
+};
 
 const brokenImages = reactive<Record<string, boolean>>({});
 
@@ -139,6 +150,85 @@ const getCoordinates = (item: any): L.LatLngTuple | null => {
   if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return null;
   return [latitude, longitude];
 };
+
+const coordinateKey = (coordinates: L.LatLngTuple) =>
+  coordinates.map(value => value.toFixed(6)).join(':');
+
+const findCommunity = (seller: any) => communities.value.find(
+  community => String(community.id) === String(seller.comunidade_id)
+);
+
+const createCommunityPopup = (community: any, communitySellers: any[]) => `
+  <div class="p-1 min-w-[180px] font-sans">
+    <div class="text-[10px] font-black uppercase text-[#01A66F] tracking-widest mb-1">Comunidade</div>
+    <h3 class="font-black text-gray-900 mb-1 text-base leading-tight">${community.nome}</h3>
+    <p class="text-xs text-gray-500 mb-2 leading-relaxed">${community.descricao_curta || 'Produtores locais desta comunidade'}</p>
+    ${communitySellers.length ? `<p class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1">${communitySellers.length} vendedor(es) no endereço</p><div class="space-y-1 mb-2">${communitySellers.map(seller => `<a href="/producer/${seller.id}" class="block text-xs font-bold text-[#FFB300] hover:underline">${seller.nome_fantasia}</a>`).join('')}</div>` : ''}
+    <a href="/community/${community.id}" class="text-xs font-bold text-[#01A66F] hover:underline">Ver comunidade &rarr;</a>
+  </div>
+`;
+
+const createSellerPopup = (sellerGroup: any[]) => `
+  <div class="p-1 min-w-[180px] font-sans">
+    <div class="text-[10px] font-black uppercase text-[#FFB300] tracking-widest mb-1">Vendedores</div>
+    ${sellerGroup.map(seller => `<a href="/producer/${seller.id}" class="block font-black text-gray-900 mb-1 text-base leading-tight hover:text-[#FFB300]">${seller.nome_fantasia}</a>`).join('')}
+    <p class="text-xs text-gray-500 leading-relaxed">${sellerGroup.length > 1 ? 'Vendedores no mesmo endereço' : (sellerGroup[0].descricao || 'Produtos frescos locais')}</p>
+  </div>
+`;
+
+const renderMarkers = () => {
+  if (!map || !markerLayer) return;
+
+  markerLayer.clearLayers();
+  markers.value.clear();
+
+  const visibleCommunities = activeFilter.value === 'vendedores' ? [] : communities.value;
+  const visibleSellers = activeFilter.value === 'comunidades' ? [] : sellers.value;
+  const grouped = new Map<string, { coordinates: L.LatLngTuple; community: any | null; sellers: any[] }>();
+
+  visibleCommunities.forEach(community => {
+    const coordinates = getCoordinates(community);
+    if (!coordinates) return;
+    const key = coordinateKey(coordinates);
+    const group = grouped.get(key) || { coordinates, community: null, sellers: [] };
+    group.community = community;
+    grouped.set(key, group);
+  });
+
+  visibleSellers.forEach(seller => {
+    const coordinates = getCoordinates(seller);
+    if (!coordinates) return;
+    const key = coordinateKey(coordinates);
+    const group = grouped.get(key) || { coordinates, community: findCommunity(seller), sellers: [] };
+    if (!group.community) group.community = findCommunity(seller);
+    group.sellers.push(seller);
+    grouped.set(key, group);
+  });
+
+  grouped.forEach(group => {
+    const marker = group.community && activeFilter.value !== 'vendedores'
+      ? L.marker(group.coordinates).bindPopup(createCommunityPopup(group.community, group.sellers))
+      : L.marker(group.coordinates, { icon: VendorIcon }).bindPopup(createSellerPopup(group.sellers));
+    marker.addTo(markerLayer!);
+    if (group.community) markers.value.set(`community:${group.community.id}`, marker);
+    group.sellers.forEach(seller => markers.value.set(`seller:${seller.id}`, marker));
+  });
+};
+
+const fitVisibleMarkers = () => {
+  if (!map || !markerLayer) return;
+  const points = markerLayer.getLayers()
+    .filter((layer): layer is L.Marker => layer instanceof L.Marker)
+    .map(marker => marker.getLatLng());
+
+  if (points.length === 1) map.setView(points[0], 15);
+  if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [50, 50], maxZoom: 15 });
+};
+
+watch(activeFilter, () => {
+  renderMarkers();
+  fitVisibleMarkers();
+});
 
 
 
@@ -166,8 +256,6 @@ const updateMapCenter = (lat: number, lng: number, zoom: number = 14) => {
 
 
     userMarker = L.circle([lat, lng], {
-
-
       color: '#1976D2',
 
 
@@ -219,7 +307,7 @@ const focusCommunity = (comm: any) => {
     map.setView(getCoordinates(comm)!, 16, { animate: true, duration: 1 });
 
 
-    const marker = markers.value.get(comm.id);
+    const marker = markers.value.get(`community:${comm.id}`);
 
 
     if (marker) marker.openPopup();
@@ -287,6 +375,8 @@ onMounted(async () => {
 
       }).addTo(map);
 
+      markerLayer = L.layerGroup().addTo(map);
+
 
 
 
@@ -295,6 +385,8 @@ onMounted(async () => {
 
 
       communities.value.forEach(comm => {
+
+        return;
 
 
         if (getCoordinates(comm)) {
@@ -347,6 +439,8 @@ onMounted(async () => {
 
       sellers.value.forEach(vend => {
 
+        return;
+
 
         if (getCoordinates(vend)) {
 
@@ -380,7 +474,6 @@ onMounted(async () => {
 
             `);
 
-
           markers.value.set(vend.id, marker);
 
 
@@ -392,6 +485,8 @@ onMounted(async () => {
 
 
 
+
+      renderMarkers();
 
       if (locationStore.latitude && locationStore.longitude) {
 
@@ -538,6 +633,18 @@ onBeforeUnmount(() => {
 
 
           <p class="text-sm text-gray-500 font-medium">Encontre produtores locais perto de você e faça seu pedido online.</p>
+
+          <div class="grid grid-cols-3 gap-2" role="group" aria-label="Filtrar marcadores do mapa">
+            <button
+              v-for="filter in mapFilters"
+              :key="filter.id"
+              @click="setFilter(filter.id)"
+              :class="['flex items-center justify-center gap-1 rounded-xl px-2 py-2 text-[10px] font-black uppercase tracking-wide transition-colors', activeFilter === filter.id ? 'bg-[#01A66F] text-white' : 'bg-gray-50 text-gray-500 hover:bg-[#E8F8F0] hover:text-[#01A66F]']"
+            >
+              <component :is="filter.icon" :size="14" />
+              {{ filter.label }}
+            </button>
+          </div>
 
 
         </div>
