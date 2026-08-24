@@ -415,13 +415,19 @@ onMounted(async () => {
 
 
 
-        if (allMarkers.length > 0) {
+        if (allMarkers.length === 1) {
+
+          // Um único ponto: fitBounds daria zoom máximo (mapa "sumindo" de tão perto).
+          // Centraliza com um zoom de bairro e deixa o usuário se aproximar manualmente.
+          map.setView(allMarkers[0], 15);
+
+        } else if (allMarkers.length > 1) {
 
 
           const bounds = L.latLngBounds(allMarkers);
 
 
-          map.fitBounds(bounds, { padding: [50, 50] });
+          map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
 
 
         }
