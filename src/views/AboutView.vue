@@ -8,9 +8,9 @@ import InitialsAvatar from '@/components/InitialsAvatar.vue';
 const router = useRouter();
 
 const steps = [
-  { title: 'Produção Local', desc: 'Produtores das comunidades de Teresina cadastram o que fazem: hortaliças, doces, artesanato e muito mais.', icon: Store },
+  { title: 'Comércio Local', desc: 'Produtores, mercadinhos e pequenos comércios das comunidades de Teresina cadastram o que vendem: hortaliças, doces, artesanato e muito mais.', icon: Store },
   { title: 'Vitrine Digital', desc: 'Cada comunidade tem sua própria vitrine, com os produtos de todos os vendedores dali reunidos num só lugar.', icon: Handshake },
-  { title: 'Compra Direta', desc: 'Você escolhe o que precisa e o pedido vai direto para o produtor, sem intermediários.', icon: Users },
+  { title: 'Compra Direta', desc: 'Você escolhe o que precisa e o pedido vai direto para o vendedor, sem intermediários.', icon: Users },
 ];
 
 const equipe = [
@@ -41,7 +41,7 @@ const equipe = [
             Conectando você aos <span class="text-[#01A66F]">microempreendedores locais</span> de Teresina.
           </h1>
           <p class="text-lg text-gray-400 font-medium leading-relaxed max-w-xl mx-auto">
-            Uma vitrine digital simples para encontrar produtores, cozinheiras, artesãos e pequenos negócios das comunidades perto de você.
+            Uma vitrine digital simples para encontrar produtores, mercadinhos, quitandas e pequenos negócios das comunidades perto de você.
           </p>
         </div>
       </section>
@@ -52,14 +52,19 @@ const equipe = [
         <section class="py-20 text-center">
           <h2 class="text-xs font-black text-[#01A66F] uppercase tracking-[0.2em] mb-4">Sobre o projeto</h2>
           <h3 class="text-2xl md:text-3xl font-black text-gray-900 leading-tight mb-8">
-            Uma vitrine para quem produz com as próprias mãos.
+            Uma vitrine para o pequeno negócio local.
           </h3>
           <p class="text-gray-500 font-medium text-base md:text-lg leading-relaxed mb-5">
-            O Quitanda.com nasceu para dar mais visibilidade aos microempreendedores das comunidades de Teresina —
-            hortas comunitárias, cozinheiras, artesãos e pequenos comerciantes que muitas vezes não têm onde divulgar o que produzem.
+            O Quitanda.com nasceu para dar mais visibilidade aos pequenos negócios das comunidades de Teresina —
+            hortas comunitárias, cozinheiras, artesãos, mercadinhos e quitandas de bairro que muitas vezes não têm onde se divulgar.
+          </p>
+          <p class="text-gray-500 font-medium text-base md:text-lg leading-relaxed mb-5">
+            Grandes marketplaces e supermercados concentram toda a propaganda, e muita gente nem sabe que tem um comércio
+            local ou uma comunidade produtiva pertinho de casa. A ideia é simples: dar a esses pequenos negócios uma
+            vitrine digital, do jeito que hoje só as grandes empresas costumam ter.
           </p>
           <p class="text-gray-500 font-medium text-base md:text-lg leading-relaxed">
-            A ideia é simples: cada comunidade ganha sua própria vitrine digital, e cada vendedor mostra seus produtos
+            Cada comunidade ganha sua própria vitrine digital, e cada vendedor mostra o que vende
             direto para quem está por perto, sem intermediários e sem complicação.
           </p>
         </section>
@@ -68,7 +73,7 @@ const equipe = [
         <section class="pb-20">
           <div class="text-center mb-12">
             <h2 class="text-xs font-black text-[#01A66F] uppercase tracking-[0.2em] mb-4">Como funciona</h2>
-            <h3 class="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">Do produtor até você</h3>
+            <h3 class="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">Do pequeno negócio até você</h3>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
