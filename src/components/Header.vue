@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
 import { Search, ShoppingBag, MapPin, ChevronDown, Menu, X, Map as MapIcon, Loader2, Store } from 'lucide-vue-next';
+import { Menu as HMenu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 import { useLocationStore } from '@/stores/location';
 import { useCartStore } from '@/stores/cart';
+
+const exploreLinks = [
+  { to: '/vendedores', label: 'Vendedores' },
+  { to: '/produtos', label: 'Produtos' },
+  { to: '/comunidades', label: 'Comunidades' },
+  { to: '/map', label: 'Mapa' },
+];
 
 const isMobileMenuOpen = ref(false);
 const isScrolled = ref(false);
@@ -58,83 +66,66 @@ onUnmounted(() => {
         </router-link>
 
         <!-- Mobile Menu Button (Right) -->
-        <button 
-          @click="isMobileMenuOpen = true" 
-          class="md:hidden p-2.5 bg-gray-50 text-gray-800 rounded-full hover:bg-gray-100 transition-colors active:scale-95"
+        <button
+          @click="isMobileMenuOpen = true"
+          class="lg:hidden p-2.5 bg-gray-50 text-gray-800 rounded-full hover:bg-gray-100 transition-colors active:scale-95"
         >
           <Menu :size="20" />
         </button>
 
         <!-- Nav Links (Desktop) -->
-        <nav class="hidden md:flex items-center gap-2">
+        <nav class="hidden lg:flex items-center gap-1">
           <router-link
             to="/vitrine"
-            class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
+            class="px-4 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
             active-class="bg-gray-100 text-gray-900"
           >
             Vitrine
           </router-link>
+
+          <HMenu as="div" class="relative">
+            <MenuButton class="flex items-center gap-1 px-4 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all focus:outline-none">
+              Explorar <ChevronDown :size="14" class="opacity-60" />
+            </MenuButton>
+            <transition enter-active-class="transition duration-100 ease-out" enter-from-class="transform scale-95 opacity-0" enter-to-class="transform scale-100 opacity-100" leave-active-class="transition duration-75 ease-in" leave-from-class="transform scale-100 opacity-100" leave-to-class="transform scale-95 opacity-0">
+              <MenuItems class="absolute left-0 mt-2 w-48 origin-top-left rounded-2xl bg-white shadow-lg ring-1 ring-black/5 focus:outline-none z-50 p-1">
+                <MenuItem v-for="link in exploreLinks" :key="link.to" v-slot="{ active }">
+                  <router-link
+                    :to="link.to"
+                    :class="[active ? 'bg-gray-50 text-gray-900' : 'text-gray-600', 'block w-full rounded-xl px-4 py-2.5 text-sm font-bold transition-colors']"
+                  >
+                    {{ link.label }}
+                  </router-link>
+                </MenuItem>
+              </MenuItems>
+            </transition>
+          </HMenu>
+
+          <div class="w-px h-6 bg-gray-200 mx-1"></div>
+
           <router-link
-            to="/vendedores"
-            class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
-            active-class="bg-gray-100 text-gray-900"
-          >
-            Vendedores
-          </router-link>
-          <router-link
-            to="/produtos"
-            class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
-            active-class="bg-gray-100 text-gray-900"
-          >
-            Produtos
-          </router-link>
-          <router-link
-            to="/comunidades"
-            class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
-            active-class="bg-gray-100 text-gray-900"
-          >
-            Comunidades
-          </router-link>
-          <router-link
-            to="/map"
-            class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
-            active-class="bg-gray-100 text-gray-900"
-          >
-            Mapa
-          </router-link>
-          <router-link 
-            to="/" 
-            class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
-            active-class="bg-gray-100 text-gray-900"
-          >
-            Quem somos
-          </router-link>
-          
-          <div class="w-px h-6 bg-gray-200 mx-2"></div>
-          
-          <router-link 
-            to="/cart" 
-            class="group relative flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
+            to="/cart"
+            class="group relative flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
             active-class="bg-gray-100 text-gray-900"
           >
             <ShoppingBag :size="18" class="group-hover:scale-110 transition-transform" />
-            Minha Sacola
-            <span 
-              v-if="cartStore.totalItems > 0" 
+            Sacola
+            <span
+              v-if="cartStore.totalItems > 0"
               class="absolute top-1 right-2 bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[20px] text-center shadow-sm"
             >
               {{ cartStore.totalItems }}
             </span>
           </router-link>
-          
-          <button 
+
+          <button
             @click="handleDetectLocation"
             :disabled="locationStore.loading"
-            class="ml-2 bg-[#01A66F] text-white px-5 py-2.5 rounded-full flex items-center gap-2 text-sm font-bold hover:bg-[#008f5d] transition-all hover:shadow-lg hover:-translate-y-0.5 disabled:opacity-70 disabled:hover:transform-none disabled:hover:shadow-none"
+            class="ml-1 bg-[#01A66F] text-white px-4 py-2.5 rounded-full flex items-center gap-2 text-sm font-bold hover:bg-[#008f5d] transition-all hover:shadow-lg hover:-translate-y-0.5 disabled:opacity-70 disabled:hover:transform-none disabled:hover:shadow-none"
           >
             <Loader2 v-if="locationStore.loading" :size="16" class="animate-spin" />
             <MapPin v-else :size="16" />
-            <span class="max-w-[120px] truncate">{{ locationStore.label }}</span>
+            <span class="max-w-[100px] truncate">{{ locationStore.label }}</span>
             <ChevronDown v-if="!locationStore.loading" :size="14" class="opacity-50" />
           </button>
         </nav>
@@ -142,7 +133,7 @@ onUnmounted(() => {
     </div>
 
     <!-- Mobile Menu Overlay -->
-    <div v-if="isMobileMenuOpen" class="fixed inset-0 z-[100] md:hidden">
+    <div v-if="isMobileMenuOpen" class="fixed inset-0 z-[100] lg:hidden">
       <!-- Backdrop -->
       <div 
         class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" 
