@@ -21,9 +21,11 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Helper para montar URLs de imagens absolutas (resolve erro 404 em produção)
-export const getImageUrl = (path: string | null | undefined): string => {
-  if (!path) return 'https://via.placeholder.com/150';
+// Helper para montar URLs de imagens absolutas.
+// Retorna undefined quando não há imagem, para os componentes caírem no
+// avatar de iniciais em vez de tentar carregar um placeholder morto.
+export const getImageUrl = (path: string | null | undefined): string | undefined => {
+  if (!path) return undefined;
   if (path.startsWith('http')) return path; // Já é absoluto (ex: unsplash)
   return `${API_URL}${path.startsWith('/') ? path : '/' + path}`;
 };

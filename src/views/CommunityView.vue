@@ -18,6 +18,7 @@ const route = useRoute();
 const router = useRouter();
 const cartStore = useCartStore();
 const community = ref<any>(null);
+const bannerBroken = ref(false);
 const catalog = ref<any[]>([]);
 const loading = ref(true);
 const activeCategoryId = ref('todos');
@@ -143,8 +144,9 @@ const goToProducer = (id: string) => {
 
         <!-- Banner Principal -->
         <section class="relative h-[300px] md:h-[450px] rounded-[2.5rem] overflow-hidden mb-12 shadow-2xl">
-          <img 
-            :src="getImageUrl(community?.imagem_url || 'https://images.unsplash.com/photo-1595113316349-9fa4eb24f884?w=1200')" 
+          <img
+            :src="bannerBroken || !community?.imagem_url ? 'https://images.unsplash.com/photo-1595113316349-9fa4eb24f884?w=1200' : getImageUrl(community.imagem_url)"
+            @error="bannerBroken = true"
             class="w-full h-full object-cover"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-8 md:p-12">

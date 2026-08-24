@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue';
+import InitialsAvatar from './InitialsAvatar.vue';
+
 interface Props {
   date: string;
   author: string;
@@ -7,7 +10,10 @@ interface Props {
   type?: string;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
+
+const imageBroken = ref(false);
+watch(() => props.image, () => { imageBroken.value = false; });
 </script>
 
 <template>
@@ -15,7 +21,14 @@ defineProps<Props>();
     <div class="relative">
       <div class="w-full aspect-[4/5] bg-gray-200 rounded-2xl mb-4 shadow-sm overflow-hidden">
         <video v-if="image && type === 'VIDEO'" :src="image" class="w-full h-full object-cover" controls preload="metadata"></video>
-        <img v-else-if="image" :src="image" :alt="author" class="w-full h-full object-cover transition-transform group-hover:scale-105" />
+        <img
+          v-else-if="image && !imageBroken"
+          :src="image"
+          :alt="author"
+          @error="imageBroken = true"
+          class="w-full h-full object-cover transition-transform group-hover:scale-105"
+        />
+        <InitialsAvatar v-else :name="author" text-class="text-3xl" />
       </div>
       <span class="absolute top-4 right-4 text-[10px] font-bold text-gray-500 bg-white/80 px-2 py-1 rounded-md">{{ date }}</span>
     </div>

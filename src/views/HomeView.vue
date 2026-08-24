@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { getImageUrl } from '@/services/api';
-import { ref, onMounted, computed, onBeforeUnmount } from 'vue';
+import { reactive, ref, onMounted, computed, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { ChevronDown, Search, MapPin, Sprout, Handshake, Leaf, HeartHandshake } from 'lucide-vue-next';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
@@ -14,6 +14,7 @@ import QCategoryFilter from '@/components/QCategoryFilter.vue';
 import QSearchArea from '@/components/QSearchArea.vue';
 import QBanner from '@/components/QBanner.vue';
 import QSectionTitle from '@/components/QSectionTitle.vue';
+import InitialsAvatar from '@/components/InitialsAvatar.vue';
 import { comunidadeService } from '@/services/comunidades';
 import { vendedorService } from '@/services/vendedores';
 import { produtoService } from '@/services/produtos';
@@ -38,6 +39,7 @@ const cartStore = useCartStore();
 const searchQuery = ref('');
 const activeCategoryId = ref('todos');
 const communities = ref<any[]>([]);
+const brokenImages = reactive<Record<string, boolean>>({});
 const nearbySellers = ref<any[]>([]);
 const allProducts = ref<any[]>([]);
 const loading = ref(true);
@@ -220,8 +222,13 @@ const goToProducer = (id: string) => {
             class="flex flex-col items-center cursor-pointer group"
           >
             <div class="w-20 h-20 md:w-28 md:h-28 rounded-full mb-3 bg-[#E8F8F0] flex items-center justify-center overflow-hidden transition-all shadow-sm">
-              <img v-if="comm.imagem_url" :src="getImageUrl(comm.imagem_url)" class="w-full h-full object-cover" />
-              <span v-else class="text-3xl font-black text-[#01A66F]">{{ comm.nome ? comm.nome.substring(0,2).toUpperCase() : 'C' }}</span>
+              <img
+                v-if="comm.imagem_url && !brokenImages[comm.id]"
+                :src="getImageUrl(comm.imagem_url)"
+                @error="brokenImages[comm.id] = true"
+                class="w-full h-full object-cover"
+              />
+              <InitialsAvatar v-else :name="comm.nome" text-class="text-3xl" bg-class="bg-transparent" />
             </div>
             <span class="text-[10px] md:text-xs font-black text-gray-900 uppercase text-center max-w-[100px] leading-tight group-hover:text-[#01A66F] transition-colors">{{ comm.nome }}</span>
           </div>

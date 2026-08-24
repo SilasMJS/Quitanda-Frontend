@@ -2,7 +2,10 @@
 import { getImageUrl } from '@/services/api';
 
 
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
+import { reactive, ref, onMounted, onBeforeUnmount, watch } from 'vue';
+
+
+import InitialsAvatar from '@/components/InitialsAvatar.vue';
 
 
 import { useRouter } from 'vue-router';
@@ -126,6 +129,8 @@ const loading = ref(true);
 
 
 const markers = ref<Map<string, L.Marker>>(new Map());
+
+const brokenImages = reactive<Record<string, boolean>>({});
 
 const getCoordinates = (item: any): L.LatLngTuple | null => {
   const latitude = Number(item.latitude ?? item.endereco?.latitude);
@@ -583,10 +588,15 @@ onBeforeUnmount(() => {
             <div class="w-20 h-20 bg-gray-100 rounded-2xl overflow-hidden shrink-0">
 
 
-               <img v-if="comm.imagem_url" :src="getImageUrl(comm.imagem_url)" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+               <img
+                 v-if="comm.imagem_url && !brokenImages[comm.id]"
+                 :src="getImageUrl(comm.imagem_url)"
+                 @error="brokenImages[comm.id] = true"
+                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+               />
 
 
-               <div v-else class="w-full h-full flex items-center justify-center text-gray-300"><Store /></div>
+               <InitialsAvatar v-else :name="comm.nome" text-class="text-xl" />
 
 
             </div>

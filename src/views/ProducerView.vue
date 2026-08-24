@@ -51,6 +51,7 @@ const cartStore = useCartStore();
 
 
 const seller = ref<any>(null);
+const avatarBroken = ref(false);
 
 
 const activities = ref<any[]>([]);
@@ -377,7 +378,12 @@ const sellerInitials = computed(() => {
               <div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-[6px] border-[#F4FBF7] shadow-xl overflow-hidden shrink-0 -mt-20 md:-mt-24 bg-[#E8F8F0] flex items-center justify-center">
 
 
-                <img v-if="seller.imagem_url" :src="getImageUrl(seller.imagem_url)" class="w-full h-full object-cover" />
+                <img
+                  v-if="seller.imagem_url && !avatarBroken"
+                  :src="getImageUrl(seller.imagem_url)"
+                  @error="avatarBroken = true"
+                  class="w-full h-full object-cover"
+                />
 
 
                 <span v-else class="text-4xl md:text-5xl font-black text-[#01A66F]">{{ sellerInitials }}</span>

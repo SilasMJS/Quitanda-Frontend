@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { getImageUrl } from '@/services/api';
-import { ref, onMounted, computed } from 'vue';
+import { reactive, ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { MapPin, Search, ChevronRight, Store } from 'lucide-vue-next';
 import Header from '@/components/Header.vue';
 import Footer from '@/components/Footer.vue';
+import InitialsAvatar from '@/components/InitialsAvatar.vue';
 import { comunidadeService } from '@/services/comunidades';
 
 const router = useRouter();
 const communities = ref<any[]>([]);
+const brokenImages = reactive<Record<string, boolean>>({});
 const loading = ref(true);
 const searchQuery = ref('');
 
@@ -94,10 +96,13 @@ const goToCommunity = (id: string) => {
         >
           <!-- Imagem da Comunidade -->
           <div class="w-full h-48 bg-gray-100 rounded-[2rem] overflow-hidden mb-6 relative">
-            <img v-if="comm.imagem_url" :src="getImageUrl(comm.imagem_url)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-            <div v-else class="w-full h-full flex items-center justify-center text-gray-300">
-               <Store :size="48" />
-            </div>
+            <img
+              v-if="comm.imagem_url && !brokenImages[comm.id]"
+              :src="getImageUrl(comm.imagem_url)"
+              @error="brokenImages[comm.id] = true"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            />
+            <InitialsAvatar v-else :name="comm.nome" text-class="text-4xl" bg-class="bg-gray-50" />
             <!-- Tag -->
             <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-black text-gray-900 uppercase tracking-widest shadow-sm">
                Comunidade
