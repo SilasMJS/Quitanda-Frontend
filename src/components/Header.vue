@@ -10,6 +10,7 @@ const exploreLinks = [
   { to: '/produtos', label: 'Produtos' },
   { to: '/comunidades', label: 'Comunidades' },
   { to: '/map', label: 'Mapa' },
+  { to: '/', label: 'Quem somos' },
 ];
 
 const isMobileMenuOpen = ref(false);
