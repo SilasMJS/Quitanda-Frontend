@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { getImageUrl } from '@/services/api';
-import { ref, onMounted, computed, onBeforeUnmount } from 'vue';
+import api, { getImageUrl } from '@/services/api';
+import { reactive, ref, onMounted, computed, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { SlidersHorizontal, MapPin, ShoppingCart, Info, Users } from 'lucide-vue-next';
+import { Search, MapPin, Info, Users, ChevronRight } from 'lucide-vue-next';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Header from '@/components/Header.vue';
 import Footer from '@/components/Footer.vue';
 import QProducerCard from '@/components/QProducerCard.vue';
-import QSectionTitle from '@/components/QSectionTitle.vue';
-import QBanner from '@/components/QBanner.vue';
+import QProductCard from '@/components/QProductCard.vue';
+import InitialsAvatar from '@/components/InitialsAvatar.vue';
 import QCategoryFilter from '@/components/QCategoryFilter.vue';
 import { comunidadeService } from '@/services/comunidades';
 import { useCartStore } from '@/stores/cart';
@@ -19,10 +19,17 @@ const router = useRouter();
 const cartStore = useCartStore();
 const community = ref<any>(null);
 const bannerBroken = ref(false);
+const brokenSellerImages = reactive<Record<string, boolean>>({});
 const catalog = ref<any[]>([]);
 const loading = ref(true);
 const activeCategoryId = ref('todos');
+const searchQuery = ref('');
 const mapContainer = ref<HTMLElement | null>(null);
+const categories = ref<{ id: string; name: string; icon: string }[]>([
+  { id: 'todos', name: 'Todos', icon: '🧺' },
+]);
+
+const PREVIEW_LIMIT = 6;
 
 // Correção para ícones do Leaflet
 import icon from 'leaflet/dist/images/marker-icon.png';
@@ -37,40 +44,32 @@ const DefaultIcon = L.icon({
 
 let map: L.Map | null = null;
 
-const handleAddToCart = (item: any) => {
-  const pv = item.produtos_vendedores?.[0];
-  if (pv) {
-    cartStore.addItem({
-      produto_id: item.produto_id,
-      produto_vendedor_id: pv.produto_vendedor_id,
-      vendedor_id: pv.vendedor_id,
-      nome: item.nome,
-      preco: pv.preco,
-      imagem_url: pv.imagem_url,
-      vendedor_nome: pv.vendedor_nome
-    });
-  }
+const handleAddToCart = (produto: any) => {
+  cartStore.addItem({
+    produto_id: produto.produto_id,
+    produto_vendedor_id: produto.produto_vendedor_id,
+    vendedor_id: produto.vendedor_id,
+    nome: produto.nome,
+    preco: produto.preco,
+    imagem_url: produto.imagem_url,
+    vendedor_nome: produto.vendedor_nome
+  });
 };
-
-const categories = [
-  { id: 'todos', name: 'Todos', icon: '🧺' },
-  { id: 'frutas', name: 'Frutas', icon: '🍎' },
-  { id: 'legumes', name: 'Legumes', icon: '🥦' },
-  { id: 'doces', name: 'Doces', icon: '🍯' },
-  { id: 'bolos', name: 'Bolos', icon: '🍰' },
-  { id: 'artesanais', name: 'Artesanais', icon: '🏺' },
-  { id: 'ovos', name: 'Ovos e Leite', icon: '🥚' },
-];
 
 onMounted(async () => {
   const id = route.params.id as string;
   try {
-    const [commData, catalogData] = await Promise.all([
+    const [commData, catalogData, categoriasData] = await Promise.all([
       comunidadeService.getPorId(id),
-      comunidadeService.listarCatalogo(id)
+      comunidadeService.listarCatalogo(id),
+      api.get('/categorias').then(res => res.data).catch(() => [])
     ]);
     community.value = commData;
     catalog.value = catalogData;
+    categories.value = [
+      { id: 'todos', name: 'Todos', icon: '🧺' },
+      ...categoriasData.map((c: any) => ({ id: c.id, name: c.nome, icon: c.icone || '🥕' })),
+    ];
 
     // Inicializa o mapa se as coordenadas existirem no endereço
     if (commData.endereco?.latitude && commData.endereco?.longitude) {
@@ -105,9 +104,71 @@ onBeforeUnmount(() => {
   }
 });
 
-const filteredCatalog = computed(() => {
-  if (activeCategoryId.value === 'todos') return catalog.value;
-  return catalog.value.filter(item => item.categoria === activeCategoryId.value);
+// Achata o catálogo (agrupado por produto base) em uma lista de ofertas
+// individuais por vendedor, que é a unidade que a vitrine exibe.
+const flatProducts = computed(() => {
+  const flat: any[] = [];
+  for (const item of catalog.value) {
+    for (const pv of item.produtos_vendedores || []) {
+      flat.push({
+        produto_id: item.produto_id,
+        nome: item.nome,
+        categoria_id: item.categoria_id,
+        produto_vendedor_id: pv.produto_vendedor_id,
+        vendedor_id: pv.vendedor_id,
+        vendedor_nome: pv.vendedor_nome,
+        preco: pv.preco,
+        imagem_url: pv.imagem_url,
+      });
+    }
+  }
+  return flat;
+});
+
+const filteredProducts = computed(() => {
+  let list = flatProducts.value;
+  if (activeCategoryId.value !== 'todos') {
+    list = list.filter(p => p.categoria_id === activeCategoryId.value);
+  }
+  const query = searchQuery.value.trim().toLowerCase();
+  if (query) {
+    list = list.filter(p =>
+      p.nome.toLowerCase().includes(query) || p.vendedor_nome.toLowerCase().includes(query)
+    );
+  }
+  return list;
+});
+
+// Uma "banca" por vendedor, com prévia dos produtos e link pra vitrine
+// completa quando ele tem mais do que cabe na prévia — assim nenhum
+// produto fica escondido, só fica em outra página quando é MUITO produto.
+const vendorSections = computed(() => {
+  const sellers = community.value?.vendedores || [];
+  const grouped = new Map<string, any[]>();
+  for (const p of filteredProducts.value) {
+    if (!grouped.has(p.vendedor_id)) grouped.set(p.vendedor_id, []);
+    grouped.get(p.vendedor_id)!.push(p);
+  }
+  return sellers
+    .map((seller: any) => {
+      const products = grouped.get(seller.id) || [];
+      return {
+        seller,
+        products: products.slice(0, PREVIEW_LIMIT),
+        total: products.length,
+        hasMore: products.length > PREVIEW_LIMIT,
+      };
+    })
+    .filter((section: any) => section.products.length > 0);
+});
+
+// Vendedores da comunidade que ainda não têm nenhum produto no catálogo -
+// continuam visíveis (ninguém some da comunidade), só não ganham uma
+// seção de vitrine própria.
+const emptySellers = computed(() => {
+  const sellers = community.value?.vendedores || [];
+  const comProdutos = new Set(flatProducts.value.map(p => p.vendedor_id));
+  return sellers.filter((s: any) => !comProdutos.has(s.id));
 });
 
 const formatPrice = (value: number) => {
@@ -200,57 +261,92 @@ const goToProducer = (id: string) => {
           </div>
         </section>
 
-        <!-- Filtro de Categorias -->
+        <!-- Filtro de Categorias + Busca -->
         <section class="mb-12">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <h3 class="text-2xl font-black text-gray-800 uppercase tracking-tighter">Vitrine Digital</h3>
-            <div class="flex items-center gap-2 text-sm font-bold text-[#01A66F] bg-[#B2F5D1] px-4 py-2 rounded-full">
-              <SlidersHorizontal :size="16" />
-              FILTRAR RESULTADOS
+            <div class="relative w-full md:w-80">
+              <Search :size="18" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
+              <input
+                v-model="searchQuery"
+                type="text"
+                placeholder="Buscar produto ou produtor..."
+                class="w-full pl-11 pr-4 py-3 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-[#01A66F] outline-none text-sm font-medium transition-colors"
+              />
             </div>
           </div>
-          
-          <QCategoryFilter 
-            :categories="categories" 
+
+          <QCategoryFilter
+            v-if="categories.length > 1"
+            :categories="categories"
             :activeCategory="activeCategoryId"
             @select="handleCategorySelect"
           />
         </section>
 
-        <!-- Catálogo de Produtos -->
+        <!-- Vitrine: uma banca por vendedor -->
         <section class="mb-20">
-          <div v-if="filteredCatalog.length === 0" class="text-center py-32 bg-gray-50 rounded-[3rem] border-2 border-dashed border-gray-200">
+          <div v-if="vendorSections.length === 0" class="text-center py-32 bg-gray-50 rounded-[3rem] border-2 border-dashed border-gray-200">
              <span class="text-5xl mb-6 block">🍃</span>
              <p class="text-gray-400 font-bold text-xl uppercase tracking-widest">Nenhum produto encontrado</p>
           </div>
 
-          <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <QProductCard 
-              v-for="item in filteredCatalog" 
-              :key="item.produto_id"
-              :name="item.nome"
-              :producer="item.produtos_vendedores[0]?.vendedor_nome || 'Produtor Local'"
-              :price="formatPrice(item.produtos_vendedores[0]?.preco)"
-              :image="getImageUrl(item.produtos_vendedores[0]?.imagem_url)"
-              @add="handleAddToCart(item)"
-              class="hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
-            />
+          <div v-else class="space-y-16">
+            <div v-for="section in vendorSections" :key="section.seller.id">
+              <div class="flex items-center justify-between gap-4 mb-6 pb-4 border-b-2 border-gray-100">
+                <button @click="goToProducer(section.seller.id)" class="flex items-center gap-4 group text-left min-w-0">
+                  <div class="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border-2 border-[#B2F5D1]">
+                     <img
+                       v-if="section.seller.imagem_url && !brokenSellerImages[section.seller.id]"
+                       :src="getImageUrl(section.seller.imagem_url)"
+                       @error="brokenSellerImages[section.seller.id] = true"
+                       class="w-full h-full object-cover"
+                     />
+                     <InitialsAvatar v-else :name="section.seller.nome_fantasia" text-class="text-lg" />
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-[10px] font-black uppercase tracking-widest text-gray-400">Banca de</p>
+                    <h4 class="text-lg font-black text-gray-900 group-hover:text-[#01A66F] transition-colors truncate">{{ section.seller.nome_fantasia }}</h4>
+                  </div>
+                </button>
+                <button
+                  v-if="section.hasMore"
+                  @click="goToProducer(section.seller.id)"
+                  class="shrink-0 text-xs font-black text-[#01A66F] uppercase tracking-widest flex items-center gap-1 hover:underline"
+                >
+                  Ver vitrine completa ({{ section.total }}) <ChevronRight :size="14" />
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
+                <QProductCard
+                  v-for="p in section.products"
+                  :key="p.produto_vendedor_id"
+                  :name="p.nome"
+                  :producer="section.seller.nome_fantasia"
+                  :price="formatPrice(p.preco)"
+                  :image="getImageUrl(p.imagem_url)"
+                  @add="handleAddToCart(p)"
+                  class="hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
+                />
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- Seção de Produtores (Quem faz a comunidade) -->
-        <section v-if="community?.vendedores?.length > 0" class="mb-20">
+        <!-- Produtores da comunidade que ainda não têm produtos na vitrine -->
+        <section v-if="emptySellers.length > 0" class="mb-20">
            <div class="flex items-center gap-3 mb-10">
              <div class="bg-[#B2F5D1] p-3 rounded-2xl text-[#01A66F]">
                <Users :size="24" />
              </div>
-             <h3 class="text-2xl font-black text-gray-800 uppercase tracking-tighter">Nossos Produtores</h3>
+             <h3 class="text-2xl font-black text-gray-800 uppercase tracking-tighter">Outros Produtores da Comunidade</h3>
            </div>
-           
+
            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-6">
-              <QProducerCard 
-                v-for="seller in community.vendedores" 
-                :key="seller.id" 
+              <QProducerCard
+                v-for="seller in emptySellers"
+                :key="seller.id"
                 :name="seller.nome_fantasia"
                 :image="getImageUrl(seller.imagem_url)"
                 @click="goToProducer(seller.id)"
