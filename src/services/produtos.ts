@@ -4,6 +4,14 @@ export const produtoService = {
   listarBase: async () => {
     const response = await api.get('/produtos/');
     return response.data;
+  },
+  listarTodos: async () => {
+    try {
+      const response = await api.get('/public/produtos');
+      return response.data || [];
+    } catch (error) {
+      return [];
+    }
   }
 };
 

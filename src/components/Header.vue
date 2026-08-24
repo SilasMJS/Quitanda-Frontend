@@ -67,22 +67,36 @@ onUnmounted(() => {
 
         <!-- Nav Links (Desktop) -->
         <nav class="hidden md:flex items-center gap-2">
-          <router-link 
-            to="/vendedores" 
+          <router-link
+            to="/vitrine"
+            class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
+            active-class="bg-gray-100 text-gray-900"
+          >
+            Vitrine
+          </router-link>
+          <router-link
+            to="/vendedores"
             class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
             active-class="bg-gray-100 text-gray-900"
           >
             Vendedores
           </router-link>
-          <router-link 
-            to="/comunidades" 
+          <router-link
+            to="/produtos"
+            class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
+            active-class="bg-gray-100 text-gray-900"
+          >
+            Produtos
+          </router-link>
+          <router-link
+            to="/comunidades"
             class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
             active-class="bg-gray-100 text-gray-900"
           >
             Comunidades
           </router-link>
-          <router-link 
-            to="/map" 
+          <router-link
+            to="/map"
             class="px-5 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
             active-class="bg-gray-100 text-gray-900"
           >
@@ -150,11 +164,21 @@ onUnmounted(() => {
         </div>
 
         <nav class="flex flex-col gap-2 text-lg font-bold text-gray-600">
+          <router-link @click="isMobileMenuOpen = false" to="/vitrine" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
+            <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
+            Vitrine
+          </router-link>
+
           <router-link @click="isMobileMenuOpen = false" to="/vendedores" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
             <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
             Vendedores
           </router-link>
-          
+
+          <router-link @click="isMobileMenuOpen = false" to="/produtos" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
+            <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
+            Produtos
+          </router-link>
+
           <router-link @click="isMobileMenuOpen = false" to="/comunidades" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
             <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
             Comunidades

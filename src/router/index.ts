@@ -16,9 +16,19 @@ const router = createRouter({
     },
 
     {
+      path: '/vitrine',
+      name: 'vitrine',
+      component: () => import('../views/VitrineView.vue')
+    },
+    {
       path: '/vendedores',
       name: 'vendedores',
       component: () => import('../views/SellersView.vue')
+    },
+    {
+      path: '/produtos',
+      name: 'produtos',
+      component: () => import('../views/ProductsView.vue')
     },
     {
       path: '/comunidades',
