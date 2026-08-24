@@ -124,7 +124,7 @@ const mappedProducts = computed(() => {
           producer: seller.nome_fantasia,
           price: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(pv.preco),
           rawPrice: pv.preco,
-          image: pv.imagem_url || 'https://via.placeholder.com/150',
+          image: getImageUrl(pv.imagem_url),
           categoria: pv.categoria || 'outros'
         });
       });
@@ -137,7 +137,7 @@ const mappedProducts = computed(() => {
       name: p.nome,
       producer: "Quitanda Local",
       price: "A consultar",
-      image: p.imagem_url || 'https://via.placeholder.com/150',
+      image: getImageUrl(p.imagem_url),
       categoria: p.categoria
     }));
   }

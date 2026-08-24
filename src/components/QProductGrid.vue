@@ -6,7 +6,7 @@ interface Product {
   name: string;
   producer: string;
   price: string;
-  image: string;
+  image?: string;
 }
 
 interface Props {

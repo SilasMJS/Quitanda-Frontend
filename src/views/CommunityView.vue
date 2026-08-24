@@ -231,7 +231,7 @@ const goToProducer = (id: string) => {
               :name="item.nome"
               :producer="item.produtos_vendedores[0]?.vendedor_nome || 'Produtor Local'"
               :price="formatPrice(item.produtos_vendedores[0]?.preco)"
-              :image="getImageUrl(item.produtos_vendedores[0]?.imagem_url || 'https://via.placeholder.com/400')"
+              :image="getImageUrl(item.produtos_vendedores[0]?.imagem_url)"
               @add="handleAddToCart(item)"
               class="hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
             />

@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { getImageUrl } from '@/services/api';
-import { ref, computed } from 'vue';
+import { reactive, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { ShoppingCart, Trash2, Plus, Minus, CreditCard, ChevronLeft, CheckCircle2, X } from 'lucide-vue-next';
 import Header from '@/components/Header.vue';
 import Footer from '@/components/Footer.vue';
+import InitialsAvatar from '@/components/InitialsAvatar.vue';
 import { useCartStore } from '@/stores/cart';
 import { pedidoService } from '@/services/produtos';
 
 const router = useRouter();
 const cartStore = useCartStore();
+const brokenCartImages = reactive<Record<string, boolean>>({});
 
 const isCheckoutModalOpen = ref(false);
 const isSuccessModalOpen = ref(false);
@@ -102,7 +104,15 @@ const handleFinalizeReservation = async () => {
 
           <div v-else class="space-y-6">
             <div v-for="item in cartStore.items" :key="`${item.produto_id}-${item.vendedor_id}`" class="flex items-center gap-6 p-6 bg-white border border-gray-100 rounded-[2rem] hover:shadow-xl transition-all duration-300">
-              <img :src="getImageUrl(item.imagem_url)" class="w-24 h-24 rounded-2xl object-cover" />
+              <div class="w-24 h-24 rounded-2xl overflow-hidden shrink-0">
+                <img
+                  v-if="item.imagem_url && !brokenCartImages[`${item.produto_id}-${item.vendedor_id}`]"
+                  :src="getImageUrl(item.imagem_url)"
+                  @error="brokenCartImages[`${item.produto_id}-${item.vendedor_id}`] = true"
+                  class="w-full h-full object-cover"
+                />
+                <InitialsAvatar v-else :name="item.nome" text-class="text-lg" />
+              </div>
               <div class="flex-1">
                 <h3 class="font-black text-gray-800 text-lg uppercase tracking-tight">{{ item.nome }}</h3>
                 <p class="text-xs text-gray-400 font-bold uppercase">{{ item.vendedor_nome || 'Quitanda Local' }}</p>

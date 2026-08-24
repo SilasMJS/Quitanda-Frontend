@@ -2,7 +2,10 @@
 import { getImageUrl } from '@/services/api';
 
 
-import { ref, onMounted, computed } from 'vue';
+import { reactive, ref, onMounted, computed } from 'vue';
+
+
+import InitialsAvatar from '@/components/InitialsAvatar.vue';
 
 
 import { useRoute, useRouter } from 'vue-router';
@@ -52,6 +55,7 @@ const cartStore = useCartStore();
 
 const seller = ref<any>(null);
 const avatarBroken = ref(false);
+const brokenProductImages = reactive<Record<string, boolean>>({});
 
 
 const activities = ref<any[]>([]);
@@ -593,7 +597,14 @@ const sellerInitials = computed(() => {
                 <div class="w-24 h-24 md:w-28 md:h-28 bg-gray-50 rounded-[1.5rem] overflow-hidden shrink-0 relative">
 
 
-                  <img :src="getImageUrl(product.imagem_url || 'https://via.placeholder.com/150')" :alt="product.produto_nome" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                  <img
+                    v-if="product.imagem_url && !brokenProductImages[product.produto_vendedor_id]"
+                    :src="getImageUrl(product.imagem_url)"
+                    :alt="product.produto_nome"
+                    @error="brokenProductImages[product.produto_vendedor_id] = true"
+                    class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  />
+                  <InitialsAvatar v-else :name="product.produto_nome" text-class="text-xl" />
 
 
                   <div class="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors"></div>
