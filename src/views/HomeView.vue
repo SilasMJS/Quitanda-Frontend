@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getImageUrl } from '@/services/api';
 import { ref, onMounted, computed, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { ChevronDown, Search, MapPin, Sprout, Handshake, Leaf, HeartHandshake } from 'lucide-vue-next';
@@ -219,7 +220,7 @@ const goToProducer = (id: string) => {
             class="flex flex-col items-center cursor-pointer group"
           >
             <div class="w-20 h-20 md:w-28 md:h-28 rounded-full mb-3 bg-[#E8F8F0] flex items-center justify-center overflow-hidden transition-all shadow-sm">
-              <img v-if="comm.imagem_url" :src="comm.imagem_url" class="w-full h-full object-cover" />
+              <img v-if="comm.imagem_url" :src="getImageUrl(comm.imagem_url)" class="w-full h-full object-cover" />
               <span v-else class="text-3xl font-black text-[#01A66F]">{{ comm.nome ? comm.nome.substring(0,2).toUpperCase() : 'C' }}</span>
             </div>
             <span class="text-[10px] md:text-xs font-black text-gray-900 uppercase text-center max-w-[100px] leading-tight group-hover:text-[#01A66F] transition-colors">{{ comm.nome }}</span>
@@ -352,7 +353,7 @@ const goToProducer = (id: string) => {
               v-for="seller in nearbySellers.slice(0, 8)" 
               :key="seller.id" 
               :name="seller.nome_fantasia"
-              :image="seller.imagem_url"
+              :image="getImageUrl(seller.imagem_url)"
               @click="goToProducer(seller.id)"
             />
           </div>

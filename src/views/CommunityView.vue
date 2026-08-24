@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getImageUrl } from '@/services/api';
 import { ref, onMounted, computed, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { SlidersHorizontal, MapPin, ShoppingCart, Info, Users } from 'lucide-vue-next';
@@ -143,7 +144,7 @@ const goToProducer = (id: string) => {
         <!-- Banner Principal -->
         <section class="relative h-[300px] md:h-[450px] rounded-[2.5rem] overflow-hidden mb-12 shadow-2xl">
           <img 
-            :src="community?.imagem_url || 'https://images.unsplash.com/photo-1595113316349-9fa4eb24f884?w=1200'" 
+            :src="getImageUrl(community?.imagem_url || 'https://images.unsplash.com/photo-1595113316349-9fa4eb24f884?w=1200')" 
             class="w-full h-full object-cover"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-8 md:p-12">
@@ -228,7 +229,7 @@ const goToProducer = (id: string) => {
               :name="item.nome"
               :producer="item.produtos_vendedores[0]?.vendedor_nome || 'Produtor Local'"
               :price="formatPrice(item.produtos_vendedores[0]?.preco)"
-              :image="item.produtos_vendedores[0]?.imagem_url || 'https://via.placeholder.com/400'"
+              :image="getImageUrl(item.produtos_vendedores[0]?.imagem_url || 'https://via.placeholder.com/400')"
               @add="handleAddToCart(item)"
               class="hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
             />
@@ -249,7 +250,7 @@ const goToProducer = (id: string) => {
                 v-for="seller in community.vendedores" 
                 :key="seller.id" 
                 :name="seller.nome_fantasia"
-                :image="seller.imagem_url"
+                :image="getImageUrl(seller.imagem_url)"
                 @click="goToProducer(seller.id)"
               />
            </div>

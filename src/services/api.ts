@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Para o site rodando no navegador do seu computador, 'localhost' é o ideal.
-const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+export const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
 console.log('Site conectando à API em:', API_URL);
 
@@ -20,5 +20,12 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+// Helper para montar URLs de imagens absolutas (resolve erro 404 em produção)
+export const getImageUrl = (path: string | null | undefined): string => {
+  if (!path) return 'https://via.placeholder.com/150';
+  if (path.startsWith('http')) return path; // Já é absoluto (ex: unsplash)
+  return `${API_URL}${path.startsWith('/') ? path : '/' + path}`;
+};
 
 export default api;

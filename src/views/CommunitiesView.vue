@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getImageUrl } from '@/services/api';
 import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { MapPin, Search, ChevronRight, Store } from 'lucide-vue-next';
@@ -93,7 +94,7 @@ const goToCommunity = (id: string) => {
         >
           <!-- Imagem da Comunidade -->
           <div class="w-full h-48 bg-gray-100 rounded-[2rem] overflow-hidden mb-6 relative">
-            <img v-if="comm.imagem_url" :src="comm.imagem_url" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <img v-if="comm.imagem_url" :src="getImageUrl(comm.imagem_url)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
             <div v-else class="w-full h-full flex items-center justify-center text-gray-300">
                <Store :size="48" />
             </div>

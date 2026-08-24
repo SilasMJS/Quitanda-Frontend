@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getImageUrl } from '@/services/api';
 import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { Store, Search, Filter } from 'lucide-vue-next';
@@ -135,7 +136,7 @@ const goToProducer = (id: string) => {
           v-for="seller in filteredSellers" 
           :key="seller.id" 
           :name="seller.nome_fantasia"
-          :image="seller.imagem_url"
+          :image="getImageUrl(seller.imagem_url)"
           @click="goToProducer(seller.id)"
         />
       </div>
