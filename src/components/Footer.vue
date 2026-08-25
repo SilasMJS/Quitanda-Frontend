@@ -36,9 +36,9 @@ import { Instagram, Facebook, Twitter, Mail, MapPin, ArrowRight } from 'lucide-v
         </div>
 
         <!-- Navegação Rápida -->
-        <div class="lg:col-span-2 lg:col-start-6">
+        <div class="lg:col-span-2 lg:col-start-6 flex flex-col items-center md:items-start text-center md:text-left">
           <h4 class="text-white font-black uppercase tracking-widest text-xs mb-6">Explore</h4>
-          <ul class="flex flex-col gap-4">
+          <ul class="flex flex-col items-center md:items-start gap-4">
             <li><router-link to="/" class="text-gray-400 hover:text-white font-medium text-sm transition-colors">Quem Somos</router-link></li>
             <li><router-link to="/vitrine" class="text-gray-400 hover:text-white font-medium text-sm transition-colors">Vitrine</router-link></li>
             <li><router-link to="/vendedores" class="text-gray-400 hover:text-white font-medium text-sm transition-colors">Vendedores</router-link></li>
@@ -50,14 +50,14 @@ import { Instagram, Facebook, Twitter, Mail, MapPin, ArrowRight } from 'lucide-v
         </div>
 
         <!-- Contato -->
-        <div class="lg:col-span-2">
+        <div class="lg:col-span-2 flex flex-col items-center md:items-start text-center md:text-left">
           <h4 class="text-white font-black uppercase tracking-widest text-xs mb-6">Contato</h4>
-          <ul class="flex flex-col gap-4">
-            <li class="flex items-start gap-3 text-gray-400 hover:text-white font-medium text-sm transition-colors group cursor-pointer">
+          <ul class="flex flex-col items-center md:items-start gap-4">
+            <li class="flex items-center md:items-start gap-3 text-gray-400 hover:text-white font-medium text-sm transition-colors group cursor-pointer">
               <Mail :size="16" class="mt-0.5 group-hover:text-[#01A66F]" />
               ola@quitanda.com
             </li>
-            <li class="flex items-start gap-3 text-gray-400 hover:text-white font-medium text-sm transition-colors group cursor-pointer">
+            <li class="flex items-center md:items-start gap-3 text-gray-400 hover:text-white font-medium text-sm transition-colors group cursor-pointer">
               <MapPin :size="16" class="mt-0.5 group-hover:text-[#01A66F]" />
               Feira do Produtor,<br>Dirceu, Teresina - PI
             </li>
@@ -65,13 +65,13 @@ import { Instagram, Facebook, Twitter, Mail, MapPin, ArrowRight } from 'lucide-v
         </div>
 
         <!-- Newsletter -->
-        <div class="lg:col-span-3">
+        <div class="lg:col-span-3 flex flex-col items-center md:items-start text-center md:text-left">
           <h4 class="text-white font-black uppercase tracking-widest text-xs mb-6">Novidades frescas</h4>
           <p class="text-gray-400 font-medium text-sm mb-4">Receba ofertas da semana e conheça novos produtores.</p>
-          <div class="relative h-12">
-             <input 
-               type="email" 
-               placeholder="Seu melhor e-mail" 
+          <div class="relative h-12 w-full max-w-sm mx-auto md:mx-0">
+             <input
+               type="email"
+               placeholder="Seu melhor e-mail"
                class="w-full h-full bg-white/5 border border-white/10 rounded-xl pl-4 pr-12 text-sm text-white focus:outline-none focus:border-[#01A66F] focus:bg-white/10 transition-all placeholder:text-gray-600"
              >
              <button class="absolute right-1 top-1 bottom-1 w-10 bg-[#01A66F] rounded-lg flex items-center justify-center text-white hover:bg-[#008f5d] transition-colors">
