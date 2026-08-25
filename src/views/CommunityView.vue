@@ -288,7 +288,7 @@ const goToProducer = (id: string) => {
                      <InitialsAvatar v-else :name="section.seller.nome_fantasia" text-class="text-lg" />
                   </div>
                   <div class="min-w-0">
-                    <p class="text-[10px] font-black uppercase tracking-widest text-gray-400">Banca de</p>
+                    <p class="text-[10px] font-black uppercase tracking-widest text-gray-400">Quitanda do(a)</p>
                     <h4 class="text-lg font-black text-gray-900 group-hover:text-[#01A66F] transition-colors truncate">{{ section.seller.nome_fantasia }}</h4>
                   </div>
                 </button>
