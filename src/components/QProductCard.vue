@@ -30,20 +30,20 @@ watch(() => props.image, () => { imageBroken.value = false; });
        />
        <InitialsAvatar v-else :name="name" text-class="text-2xl" />
     </div>
-    <!-- Bottom: Green Area -->
-    <div class="bg-[#01A66F] p-3 text-white flex flex-col justify-between h-[90px]">
+    <!-- Bottom: Info Area -->
+    <div class="bg-[#F4FBF7] p-3 text-gray-900 flex flex-col justify-between h-[90px] border-t border-[#E8F8F0]">
       <div>
         <h4 class="font-bold text-xs md:text-sm mb-0.5 truncate leading-tight">{{ name }}</h4>
-        <p class="text-[8px] md:text-[9px] opacity-90 truncate">{{ producer }}</p>
+        <p class="text-[8px] md:text-[9px] text-gray-500 truncate">{{ producer }}</p>
       </div>
       <div class="flex justify-between items-end">
         <div class="flex flex-col">
-          <span class="font-bold text-xs md:text-sm leading-none">{{ price }}</span>
-          <span class="text-[8px] opacity-75 mt-0.5">maço</span>
+          <span class="font-black text-xs md:text-sm leading-none text-[#01A66F]">{{ price }}</span>
+          <span class="text-[8px] text-gray-400 mt-0.5">maço</span>
         </div>
-        <button 
+        <button
           @click="emit('add')"
-          class="w-6 h-6 rounded-md border border-white/40 flex items-center justify-center hover:bg-white/20 transition-colors"
+          class="w-7 h-7 rounded-lg bg-gray-900 text-white flex items-center justify-center transition-all hover:bg-[#01A66F] hover:shadow-lg hover:shadow-[#01A66F]/30 active:scale-90"
         >
           <Plus :size="16" />
         </button>

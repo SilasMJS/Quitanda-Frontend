@@ -7,10 +7,12 @@ import Header from '@/components/Header.vue';
 import Footer from '@/components/Footer.vue';
 import InitialsAvatar from '@/components/InitialsAvatar.vue';
 import { useCartStore } from '@/stores/cart';
+import { useToastStore } from '@/stores/toast';
 import { pedidoService } from '@/services/produtos';
 
 const router = useRouter();
 const cartStore = useCartStore();
+const toastStore = useToastStore();
 const brokenCartImages = reactive<Record<string, boolean>>({});
 
 const isCheckoutModalOpen = ref(false);
@@ -45,7 +47,7 @@ const formatPhone = (e: Event) => {
 
 const handleFinalizeReservation = async () => {
   if (!form.value.nome || !form.value.telefone || !form.value.data_retirada) {
-    alert('Por favor, preencha todos os campos, incluindo a data e hora de retirada.');
+    toastStore.info('Preencha todos os campos, incluindo a data e hora de retirada.');
     return;
   }
 
@@ -73,7 +75,7 @@ const handleFinalizeReservation = async () => {
     console.error('Erro ao realizar reserva:', error);
     const msg = error?.response?.data?.detail || error?.response?.data?.mensagem
       || 'Erro ao processar sua reserva. Tente novamente.';
-    alert(msg);
+    toastStore.error(msg);
   } finally {
     loading.value = false;
   }

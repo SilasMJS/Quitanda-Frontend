@@ -41,6 +41,9 @@ import { comunidadeService } from '@/services/comunidades';
 import { useCartStore } from '@/stores/cart';
 
 
+import { useToastStore } from '@/stores/toast';
+
+
 
 
 
@@ -51,6 +54,7 @@ const router = useRouter();
 
 
 const cartStore = useCartStore();
+const toastStore = useToastStore();
 
 
 const seller = ref<any>(null);
@@ -98,6 +102,9 @@ const handleAddToCart = (product: any) => {
 
 
   });
+
+
+  toastStore.success(`${product.produto_nome} adicionado à sacola!`);
 
 
 };
@@ -199,7 +206,7 @@ const categories = computed(() => {
   if (!seller.value?.produtos_vendedores) return ['Todos'];
 
 
-  const cats = new Set<string>(seller.value.produtos_vendedores.map((p: any) => p.status === 'disponivel' ? 'Disponíveis' : 'Esgotados'));
+  const cats = new Set<string>(seller.value.produtos_vendedores.map((p: any) => p.status === 'DISPONIVEL' ? 'Disponíveis' : 'Esgotados'));
 
 
   return ['Todos', ...Array.from(cats)];
@@ -220,10 +227,10 @@ const filteredProducts = computed(() => {
   if (activeCategory.value === 'Todos') return seller.value.produtos_vendedores;
 
 
-  if (activeCategory.value === 'Disponíveis') return seller.value.produtos_vendedores.filter((p: any) => p.status === 'disponivel');
+  if (activeCategory.value === 'Disponíveis') return seller.value.produtos_vendedores.filter((p: any) => p.status === 'DISPONIVEL');
 
 
-  return seller.value.produtos_vendedores.filter((p: any) => p.status !== 'disponivel');
+  return seller.value.produtos_vendedores.filter((p: any) => p.status !== 'DISPONIVEL');
 
 
 });
@@ -640,7 +647,7 @@ const sellerInitials = computed(() => {
                   @click="handleAddToCart(product)"
 
 
-                  :disabled="product.status !== 'disponivel'"
+                  :disabled="product.status !== 'DISPONIVEL'"
 
 
                   :class="[
@@ -649,7 +656,7 @@ const sellerInitials = computed(() => {
                     'w-14 h-14 rounded-2xl flex items-center justify-center transition-all shrink-0',
 
 
-                    product.status === 'disponivel' 
+                    product.status === 'DISPONIVEL'
 
 
                       ? 'bg-gray-900 text-white hover:bg-[#01A66F] hover:shadow-lg hover:shadow-[#01A66F]/30 active:scale-95' 
@@ -664,7 +671,7 @@ const sellerInitials = computed(() => {
                 >
 
 
-                  <Plus v-if="product.status === 'disponivel'" :size="24" />
+                  <Plus v-if="product.status === 'DISPONIVEL'" :size="24" />
 
 
                   <span v-else class="text-[9px] font-black uppercase">Esg.</span>

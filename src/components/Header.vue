@@ -4,6 +4,7 @@ import { Search, ShoppingBag, MapPin, ChevronDown, Menu, X, Map as MapIcon, Load
 import { Menu as HMenu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 import { useLocationStore } from '@/stores/location';
 import { useCartStore } from '@/stores/cart';
+import { useToastStore } from '@/stores/toast';
 
 const exploreLinks = [
   { to: '/vendedores', label: 'Vendedores' },
@@ -17,12 +18,13 @@ const isMobileMenuOpen = ref(false);
 const isScrolled = ref(false);
 const locationStore = useLocationStore();
 const cartStore = useCartStore();
+const toastStore = useToastStore();
 
 const handleDetectLocation = async () => {
   try {
     await locationStore.detectLocation();
   } catch (err) {
-    alert('Erro ao obter localização. Verifique se o GPS está ativo e se você deu permissão ao navegador.');
+    toastStore.error('Não foi possível obter sua localização. Verifique se o GPS está ativo e se você deu permissão ao navegador.');
   }
 };
 

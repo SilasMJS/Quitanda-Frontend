@@ -13,10 +13,12 @@ import InitialsAvatar from '@/components/InitialsAvatar.vue';
 import QCategoryFilter from '@/components/QCategoryFilter.vue';
 import { comunidadeService } from '@/services/comunidades';
 import { useCartStore } from '@/stores/cart';
+import { useToastStore } from '@/stores/toast';
 
 const route = useRoute();
 const router = useRouter();
 const cartStore = useCartStore();
+const toastStore = useToastStore();
 const community = ref<any>(null);
 const bannerBroken = ref(false);
 const brokenSellerImages = reactive<Record<string, boolean>>({});
@@ -54,6 +56,7 @@ const handleAddToCart = (produto: any) => {
     imagem_url: produto.imagem_url,
     vendedor_nome: produto.vendedor_nome
   });
+  toastStore.success(`${produto.nome} adicionado à sacola!`);
 };
 
 onMounted(async () => {

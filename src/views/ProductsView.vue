@@ -8,9 +8,11 @@ import Footer from '@/components/Footer.vue';
 import QProductCard from '@/components/QProductCard.vue';
 import { produtoService } from '@/services/produtos';
 import { useCartStore } from '@/stores/cart';
+import { useToastStore } from '@/stores/toast';
 
 const router = useRouter();
 const cartStore = useCartStore();
+const toastStore = useToastStore();
 const catalog = ref<any[]>([]);
 const categories = ref<{ id: string; name: string; icon: string }[]>([
   { id: 'todas', name: 'Todas', icon: '🧺' },
@@ -85,6 +87,7 @@ const handleAddToCart = (produto: any) => {
     imagem_url: produto.imagem_url,
     vendedor_nome: produto.vendedor_nome
   });
+  toastStore.success(`${produto.nome} adicionado à sacola!`);
 };
 </script>
 
