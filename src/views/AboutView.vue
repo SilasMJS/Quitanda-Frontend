@@ -15,13 +15,13 @@ const steps = [
 ];
 
 const equipe = [
-  { nome: 'Professora Mislene', papel: 'Orientação do projeto' },
-  { nome: 'Professora Simone Magalhães', papel: 'Orientação do projeto' },
-  { nome: 'Professora Liana', papel: 'Orientação do projeto' },
-  { nome: 'Professora Ana Keuly', papel: 'Orientação do projeto' },
-  { nome: 'Ester', papel: 'Bolsista do projeto' },
-  { nome: 'Silas', papel: 'Desenvolvimento' },
-  { nome: 'Renan', papel: 'Desenvolvimento' },
+  { nome: 'Maria Mislene Rosado de Sousa Veras', papel: 'Orientação do projeto' },
+  { nome: 'Simone Magalhães', papel: 'Orientação do projeto' },
+  { nome: 'Liana Siqueira do Nascimento Marreiro Tomaz', papel: 'Orientação do projeto' },
+  { nome: 'Ana Keuly Luz Bezerra', papel: 'Orientação do projeto' },
+  { nome: 'Ester Maria Silva Santos', papel: 'Bolsista do projeto' },
+  { nome: 'Silas Malaquias de Jesus Silva', papel: 'Desenvolvimento' },
+  { nome: 'Renan de Almeida Lira', papel: 'Desenvolvimento' },
 ];
 </script>
 
