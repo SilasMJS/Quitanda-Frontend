@@ -15,7 +15,9 @@ export interface CartItem {
 export const useCartStore = defineStore('cart', () => {
   const items = ref<CartItem[]>([]);
 
-  const totalItems = computed(() => items.value.reduce((acc, item) => acc + item.quantidade, 0));
+  // Numero de produtos distintos na sacola, nao a soma das quantidades -
+  // aumentar a quantidade de um item que ja esta la nao deve inflar esse numero.
+  const totalItems = computed(() => items.value.length);
   
   const totalPrice = computed(() => items.value.reduce((acc, item) => acc + (item.preco * item.quantidade), 0));
 
@@ -65,6 +67,28 @@ export const useCartStore = defineStore('cart', () => {
     return items.value.find(i => i.produto_vendedor_id === produto_vendedor_id)?.quantidade || 0;
   };
 
+  // Define a quantidade exata de um produto (usado quando a pessoa digita
+  // um numero direto no card, em vez de clicar em + repetidas vezes).
+  const setQuantity = (product: any, quantidade: number) => {
+    const pvId = product.produto_vendedor_id || product.id || product.produto_id;
+    const existingItem = items.value.find(i => i.produto_vendedor_id === pvId);
+
+    if (quantidade <= 0) {
+      if (existingItem) {
+        items.value = items.value.filter(i => i.produto_vendedor_id !== pvId);
+      }
+      return;
+    }
+
+    if (existingItem) {
+      existingItem.quantidade = quantidade;
+    } else {
+      addItem(product);
+      const created = items.value.find(i => i.produto_vendedor_id === pvId);
+      if (created) created.quantidade = quantidade;
+    }
+  };
+
   const clearCart = () => {
     items.value = [];
   };
@@ -76,6 +100,7 @@ export const useCartStore = defineStore('cart', () => {
     addItem,
     removeItem,
     getQuantity,
+    setQuantity,
     clearCart
   };
 });

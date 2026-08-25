@@ -49,6 +49,7 @@ const flatProducts = computed(() => {
         preco: pv.preco,
         imagem_url: getImageUrl(pv.imagem_url),
         tipo_unidade: pv.tipo_unidade,
+        estoque: pv.estoque,
       });
     }
   }

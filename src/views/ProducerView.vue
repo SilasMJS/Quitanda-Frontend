@@ -194,6 +194,7 @@ const filteredProducts = computed(() => {
     imagem_url: getImageUrl(p.imagem_url),
     vendedor_nome: seller.value.nome_fantasia,
     tipo_unidade: p.tipo_unidade,
+    estoque: p.estoque,
     status: p.status,
   }));
 
