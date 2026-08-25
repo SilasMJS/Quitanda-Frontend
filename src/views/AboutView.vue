@@ -4,6 +4,7 @@ import { HeartHandshake, Store, Handshake, Users, ArrowRight, GraduationCap } fr
 import Header from '@/components/Header.vue';
 import Footer from '@/components/Footer.vue';
 import InitialsAvatar from '@/components/InitialsAvatar.vue';
+import hortasHero from '@/assets/imgs/hortas-comunitarias.jpg';
 
 const router = useRouter();
 
@@ -31,10 +32,12 @@ const equipe = [
     <main class="w-full flex-1">
 
       <!-- Hero -->
-      <section class="bg-[#F0FAF5] pt-16 pb-20 px-4 sm:px-6 lg:px-8 border-b border-[#E8F8F0] relative overflow-hidden">
-        <div class="absolute inset-0 opacity-40" style="background-image: radial-gradient(#01A66F 1px, transparent 1px); background-size: 40px 40px;"></div>
-        <div class="absolute top-0 left-0 w-80 h-80 bg-[#B2F5D1]/40 rounded-full blur-[80px] -translate-y-1/2 -translate-x-1/2"></div>
-        <div class="absolute bottom-0 right-0 w-96 h-96 bg-[#40C993]/20 rounded-full blur-[100px] translate-y-1/3 translate-x-1/4"></div>
+      <section class="pt-16 pb-20 px-4 sm:px-6 lg:px-8 border-b border-[#E8F8F0] relative overflow-hidden">
+        <div class="absolute inset-0">
+          <img :src="hortasHero" alt="Voluntários e produtoras das hortas comunitárias" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-white/80"></div>
+          <div class="absolute inset-0 bg-gradient-to-b from-white via-white/70 to-[#F0FAF5]"></div>
+        </div>
 
         <div class="max-w-3xl mx-auto relative z-10 text-center">
           <div class="inline-flex items-center gap-2 bg-white text-[#01A66F] px-5 py-2 rounded-full text-xs font-black uppercase tracking-[0.1em] mb-8 border border-[#B2F5D1] shadow-sm">
