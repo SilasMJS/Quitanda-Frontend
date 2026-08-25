@@ -35,7 +35,7 @@ const formatPhone = (e: Event) => {
   let v = (e.target as HTMLInputElement).value;
   v = v.replace(/\D/g, "");
   if (v.length > 11) v = v.substring(0, 11);
-  
+
   if (v.length > 2) {
     v = v.replace(/^(\d{2})(\d)/g, "($1) $2");
   }
@@ -45,9 +45,21 @@ const formatPhone = (e: Event) => {
   form.value.telefone = v;
 };
 
+// Telefone brasileiro valido: DDD (2 digitos) + numero fixo (8 digitos)
+// ou celular (9 digitos, comecando com 9).
+const isTelefoneValido = (telefone: string) => {
+  const digitos = telefone.replace(/\D/g, '');
+  return /^\d{2}(\d{8}|9\d{8})$/.test(digitos);
+};
+
 const handleFinalizeReservation = async () => {
   if (!form.value.nome || !form.value.telefone || !form.value.data_retirada) {
     toastStore.info('Preencha todos os campos, incluindo a data e hora de retirada.');
+    return;
+  }
+
+  if (!isTelefoneValido(form.value.telefone)) {
+    toastStore.info('Informe um telefone válido, com DDD. Ex: (86) 99999-9999.');
     return;
   }
 
@@ -192,7 +204,7 @@ const handleFinalizeReservation = async () => {
              </div>
              <div>
                 <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Seu Telefone / WhatsApp</label>
-                <input v-model="form.telefone" @input="formatPhone" type="tel" placeholder="(00) 00000-0000" class="w-full bg-gray-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#01A66F] transition-all" />
+                <input v-model="form.telefone" @input="formatPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000" class="w-full bg-gray-50 border-none rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#01A66F] transition-all" />
              </div>
              <div>
                 <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Quando vai retirar?</label>
