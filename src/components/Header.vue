@@ -11,7 +11,6 @@ const exploreLinks = [
   { to: '/produtos', label: 'Produtos' },
   { to: '/comunidades', label: 'Comunidades' },
   { to: '/map', label: 'Mapa' },
-  { to: '/', label: 'Quem somos' },
 ];
 
 const isMobileMenuOpen = ref(false);
@@ -78,6 +77,14 @@ onUnmounted(() => {
 
         <!-- Nav Links (Desktop) -->
         <nav class="hidden lg:flex items-center gap-1">
+          <router-link
+            to="/"
+            class="px-4 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
+            active-class="bg-gray-100 text-gray-900"
+          >
+            Quem Somos
+          </router-link>
+
           <router-link
             to="/vitrine"
             class="px-4 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
@@ -158,6 +165,11 @@ onUnmounted(() => {
         </div>
 
         <nav class="flex flex-col gap-2 text-lg font-bold text-gray-600">
+          <router-link @click="isMobileMenuOpen = false" to="/" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
+            <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
+            Quem Somos
+          </router-link>
+
           <router-link @click="isMobileMenuOpen = false" to="/vitrine" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
             <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
             Vitrine
@@ -182,12 +194,7 @@ onUnmounted(() => {
             <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><MapIcon :size="20" /></div>
             Mapa
           </router-link>
-          
-          <router-link @click="isMobileMenuOpen = false" to="/" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
-            <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
-            Quem somos
-          </router-link>
-          
+
           <router-link @click="isMobileMenuOpen = false" to="/cart" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
             <div class="bg-gray-100 p-2 rounded-xl text-gray-500 relative">
               <ShoppingBag :size="20" />
