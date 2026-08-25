@@ -301,13 +301,14 @@ const goToProducer = (id: string) => {
                 </button>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
-                <QProductCard
+              <div class="flex gap-6 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory">
+                <div
                   v-for="p in section.products"
                   :key="p.produto_vendedor_id"
-                  :product="p"
-                  class="hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
-                />
+                  class="w-40 sm:w-44 md:w-48 shrink-0 snap-start"
+                >
+                  <QProductCard :product="p" class="h-full hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" />
+                </div>
               </div>
             </div>
           </div>
@@ -349,7 +350,16 @@ const goToProducer = (id: string) => {
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;  
+  -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 </style>
