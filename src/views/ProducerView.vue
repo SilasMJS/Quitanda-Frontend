@@ -2,16 +2,19 @@
 import { getImageUrl } from '@/services/api';
 
 
-import { reactive, ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 
 
 import InitialsAvatar from '@/components/InitialsAvatar.vue';
 
 
+import QProductCard from '@/components/QProductCard.vue';
+
+
 import { useRoute, useRouter } from 'vue-router';
 
 
-import { MapPin, Plus, Clock, ShoppingCart, Store, ChevronLeft } from 'lucide-vue-next';
+import { MapPin, Clock, ShoppingCart } from 'lucide-vue-next';
 
 
 import Header from '@/components/Header.vue';
@@ -38,14 +41,6 @@ import { postagemService } from '@/services/postagens';
 import { comunidadeService } from '@/services/comunidades';
 
 
-import { useCartStore } from '@/stores/cart';
-
-
-import { useToastStore } from '@/stores/toast';
-
-
-
-
 
 const route = useRoute();
 
@@ -53,13 +48,8 @@ const route = useRoute();
 const router = useRouter();
 
 
-const cartStore = useCartStore();
-const toastStore = useToastStore();
-
-
 const seller = ref<any>(null);
 const avatarBroken = ref(false);
-const brokenProductImages = reactive<Record<string, boolean>>({});
 
 
 const activities = ref<any[]>([]);
@@ -70,44 +60,6 @@ const loading = ref(true);
 
 const activeCategory = ref('Todos');
 
-
-
-
-
-const handleAddToCart = (product: any) => {
-
-
-  cartStore.addItem({
-
-
-    produto_id: product.produto_id,
-
-
-    produto_vendedor_id: product.produto_vendedor_id,
-
-
-    nome: product.produto_nome,
-
-
-    vendedor_id: seller.value.id,
-
-
-    preco: product.preco,
-
-
-    imagem_url: product.imagem_url,
-
-
-    quantidade: 1
-
-
-  });
-
-
-  toastStore.success(`${product.produto_nome} adicionado à sacola!`);
-
-
-};
 
 
 
@@ -224,28 +176,30 @@ const filteredProducts = computed(() => {
   if (!seller.value?.produtos_vendedores) return [];
 
 
-  if (activeCategory.value === 'Todos') return seller.value.produtos_vendedores;
+  let source = seller.value.produtos_vendedores;
 
 
-  if (activeCategory.value === 'Disponíveis') return seller.value.produtos_vendedores.filter((p: any) => p.status === 'DISPONIVEL');
+  if (activeCategory.value === 'Disponíveis') source = source.filter((p: any) => p.status === 'DISPONIVEL');
 
 
-  return seller.value.produtos_vendedores.filter((p: any) => p.status !== 'DISPONIVEL');
+  else if (activeCategory.value === 'Esgotados') source = source.filter((p: any) => p.status !== 'DISPONIVEL');
+
+
+  return source.map((p: any) => ({
+    produto_id: p.produto_id,
+    produto_vendedor_id: p.produto_vendedor_id,
+    vendedor_id: p.vendedor_id,
+    nome: p.produto_nome,
+    preco: p.preco,
+    imagem_url: getImageUrl(p.imagem_url),
+    vendedor_nome: seller.value.nome_fantasia,
+    tipo_unidade: p.tipo_unidade,
+    status: p.status,
+  }));
 
 
 });
 
-
-
-
-
-const formatPrice = (value: number) => {
-
-
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-
-
-};
 
 
 
@@ -586,101 +540,12 @@ const sellerInitials = computed(() => {
             <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
 
 
-              <div 
-
-
-                v-for="product in filteredProducts" 
-
-
+              <QProductCard
+                v-for="product in filteredProducts"
                 :key="product.produto_vendedor_id"
-
-
-                class="bg-white rounded-[2rem] p-4 pr-6 flex items-center gap-5 shadow-sm border border-gray-100 hover:shadow-xl hover:border-[#01A66F]/30 transition-all group"
-
-
-              >
-
-
-                <div class="w-24 h-24 md:w-28 md:h-28 bg-gray-50 rounded-[1.5rem] overflow-hidden shrink-0 relative">
-
-
-                  <img
-                    v-if="product.imagem_url && !brokenProductImages[product.produto_vendedor_id]"
-                    :src="getImageUrl(product.imagem_url)"
-                    :alt="product.produto_nome"
-                    @error="brokenProductImages[product.produto_vendedor_id] = true"
-                    class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
-                  <InitialsAvatar v-else :name="product.produto_nome" text-class="text-xl" />
-
-
-                  <div class="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors"></div>
-
-
-                </div>
-
-
-                
-
-
-                <div class="flex-1 min-w-0 py-2">
-
-
-                  <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{{ product.tipo_unidade }}</p>
-
-
-                  <h4 class="font-black text-gray-900 text-lg md:text-xl truncate mb-1">{{ product.produto_nome }}</h4>
-
-
-                  <p class="font-black text-[#01A66F] text-xl md:text-2xl mt-2">{{ formatPrice(product.preco) }}</p>
-
-
-                </div>
-
-
-                
-
-
-                <button 
-
-
-                  @click="handleAddToCart(product)"
-
-
-                  :disabled="product.status !== 'DISPONIVEL'"
-
-
-                  :class="[
-
-
-                    'w-14 h-14 rounded-2xl flex items-center justify-center transition-all shrink-0',
-
-
-                    product.status === 'DISPONIVEL'
-
-
-                      ? 'bg-gray-900 text-white hover:bg-[#01A66F] hover:shadow-lg hover:shadow-[#01A66F]/30 active:scale-95' 
-
-
-                      : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-
-
-                  ]"
-
-
-                >
-
-
-                  <Plus v-if="product.status === 'DISPONIVEL'" :size="24" />
-
-
-                  <span v-else class="text-[9px] font-black uppercase">Esg.</span>
-
-
-                </button>
-
-
-              </div>
+                layout="row"
+                :product="product"
+              />
 
 
             </div>

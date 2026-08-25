@@ -50,8 +50,8 @@ export const useCartStore = defineStore('cart', () => {
     }
   };
 
-  const removeItem = (produto_id: string, vendedor_id: string) => {
-    const index = items.value.findIndex(i => i.produto_id === produto_id && i.vendedor_id === vendedor_id);
+  const removeItem = (produto_vendedor_id: string) => {
+    const index = items.value.findIndex(i => i.produto_vendedor_id === produto_vendedor_id);
     if (index > -1) {
       if (items.value[index].quantidade > 1) {
         items.value[index].quantidade--;
@@ -59,6 +59,10 @@ export const useCartStore = defineStore('cart', () => {
         items.value.splice(index, 1);
       }
     }
+  };
+
+  const getQuantity = (produto_vendedor_id: string) => {
+    return items.value.find(i => i.produto_vendedor_id === produto_vendedor_id)?.quantidade || 0;
   };
 
   const clearCart = () => {
@@ -71,6 +75,7 @@ export const useCartStore = defineStore('cart', () => {
     totalPrice,
     addItem,
     removeItem,
+    getQuantity,
     clearCart
   };
 });

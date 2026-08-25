@@ -12,13 +12,8 @@ import QProductCard from '@/components/QProductCard.vue';
 import InitialsAvatar from '@/components/InitialsAvatar.vue';
 import QCategoryFilter from '@/components/QCategoryFilter.vue';
 import { comunidadeService } from '@/services/comunidades';
-import { useCartStore } from '@/stores/cart';
-import { useToastStore } from '@/stores/toast';
-
 const route = useRoute();
 const router = useRouter();
-const cartStore = useCartStore();
-const toastStore = useToastStore();
 const community = ref<any>(null);
 const bannerBroken = ref(false);
 const brokenSellerImages = reactive<Record<string, boolean>>({});
@@ -45,19 +40,6 @@ const DefaultIcon = L.icon({
 });
 
 let map: L.Map | null = null;
-
-const handleAddToCart = (produto: any) => {
-  cartStore.addItem({
-    produto_id: produto.produto_id,
-    produto_vendedor_id: produto.produto_vendedor_id,
-    vendedor_id: produto.vendedor_id,
-    nome: produto.nome,
-    preco: produto.preco,
-    imagem_url: produto.imagem_url,
-    vendedor_nome: produto.vendedor_nome
-  });
-  toastStore.success(`${produto.nome} adicionado à sacola!`);
-};
 
 onMounted(async () => {
   const id = route.params.id as string;
@@ -121,7 +103,8 @@ const flatProducts = computed(() => {
         vendedor_id: pv.vendedor_id,
         vendedor_nome: pv.vendedor_nome,
         preco: pv.preco,
-        imagem_url: pv.imagem_url,
+        imagem_url: getImageUrl(pv.imagem_url),
+        tipo_unidade: pv.tipo_unidade,
       });
     }
   }
@@ -173,10 +156,6 @@ const emptySellers = computed(() => {
   const comProdutos = new Set(flatProducts.value.map(p => p.vendedor_id));
   return sellers.filter((s: any) => !comProdutos.has(s.id));
 });
-
-const formatPrice = (value: number) => {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-};
 
 const handleCategorySelect = (id: string) => {
   activeCategoryId.value = id;
@@ -325,11 +304,7 @@ const goToProducer = (id: string) => {
                 <QProductCard
                   v-for="p in section.products"
                   :key="p.produto_vendedor_id"
-                  :name="p.nome"
-                  :producer="section.seller.nome_fantasia"
-                  :price="formatPrice(p.preco)"
-                  :image="getImageUrl(p.imagem_url)"
-                  @add="handleAddToCart(p)"
+                  :product="p"
                   class="hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
                 />
               </div>

@@ -7,12 +7,7 @@ import Header from '@/components/Header.vue';
 import Footer from '@/components/Footer.vue';
 import QProductCard from '@/components/QProductCard.vue';
 import { produtoService } from '@/services/produtos';
-import { useCartStore } from '@/stores/cart';
-import { useToastStore } from '@/stores/toast';
-
 const router = useRouter();
-const cartStore = useCartStore();
-const toastStore = useToastStore();
 const catalog = ref<any[]>([]);
 const categories = ref<{ id: string; name: string; icon: string }[]>([
   { id: 'todas', name: 'Todas', icon: '🧺' },
@@ -52,7 +47,8 @@ const flatProducts = computed(() => {
         vendedor_id: pv.vendedor_id,
         vendedor_nome: pv.vendedor_nome,
         preco: pv.preco,
-        imagem_url: pv.imagem_url,
+        imagem_url: getImageUrl(pv.imagem_url),
+        tipo_unidade: pv.tipo_unidade,
       });
     }
   }
@@ -73,22 +69,6 @@ const filteredProducts = computed(() => {
   return list;
 });
 
-const formatPrice = (value: number) => {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-};
-
-const handleAddToCart = (produto: any) => {
-  cartStore.addItem({
-    produto_id: produto.produto_id,
-    produto_vendedor_id: produto.produto_vendedor_id,
-    vendedor_id: produto.vendedor_id,
-    nome: produto.nome,
-    preco: produto.preco,
-    imagem_url: produto.imagem_url,
-    vendedor_nome: produto.vendedor_nome
-  });
-  toastStore.success(`${produto.nome} adicionado à sacola!`);
-};
 </script>
 
 <template>
@@ -159,11 +139,7 @@ const handleAddToCart = (produto: any) => {
         <QProductCard
           v-for="p in filteredProducts"
           :key="p.produto_vendedor_id"
-          :name="p.nome"
-          :producer="p.vendedor_nome"
-          :price="formatPrice(p.preco)"
-          :image="getImageUrl(p.imagem_url)"
-          @add="handleAddToCart(p)"
+          :product="p"
           class="hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
         />
       </div>

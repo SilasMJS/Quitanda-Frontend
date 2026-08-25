@@ -124,7 +124,7 @@ const handleFinalizeReservation = async () => {
               </div>
               
               <div class="flex items-center gap-4 bg-gray-50 p-2 rounded-2xl">
-                <button @click="cartStore.removeItem(item.produto_id, item.vendedor_id)" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-red-500">
+                <button @click="cartStore.removeItem(item.produto_vendedor_id)" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-red-500">
                   <Minus :size="18" />
                 </button>
                 <span class="font-black text-gray-700 min-w-[20px] text-center">{{ item.quantidade }}</span>
