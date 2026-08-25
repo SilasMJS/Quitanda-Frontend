@@ -15,6 +15,10 @@ const steps = [
 
 const equipe = [
   { nome: 'Professora Mislene', papel: 'Orientação do projeto' },
+  { nome: 'Professora Simone Magalhães', papel: 'Orientação do projeto' },
+  { nome: 'Professora Liana', papel: 'Orientação do projeto' },
+  { nome: 'Professora Ana Keuly', papel: 'Orientação do projeto' },
+  { nome: 'Ester', papel: 'Bolsista do projeto' },
   { nome: 'Silas', papel: 'Desenvolvimento' },
   { nome: 'Renan', papel: 'Desenvolvimento' },
 ];
@@ -97,9 +101,9 @@ const equipe = [
               Um projeto de extensão do IFPI.
             </h3>
             <p class="text-gray-500 font-medium text-base leading-relaxed max-w-2xl mx-auto mb-10">
-              O Quitanda.com é um projeto de extensão do IFPI Campus Teresina Central, orientado pela Professora Mislene
-              e desenvolvido pelos alunos Silas e Renan. A plataforma ainda está em construção e crescendo aos poucos,
-              comunidade por comunidade.
+              O Quitanda.com é um projeto de extensão do IFPI Campus Teresina Central, orientado pelas professoras Mislene,
+              Simone Magalhães, Liana e Ana Keuly, com a bolsista Ester e desenvolvido pelos alunos Silas e Renan. A plataforma
+              ainda está em construção e crescendo aos poucos, comunidade por comunidade.
             </p>
 
             <div class="flex flex-wrap justify-center gap-8">
