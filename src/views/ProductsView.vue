@@ -97,8 +97,8 @@ const filteredProducts = computed(() => {
 
     <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex-1 py-10 relative z-20">
 
-      <div class="bg-white rounded-[2rem] p-4 shadow-sm border border-gray-100 flex flex-col md:flex-row items-center gap-4 mb-12">
-        <div class="relative w-full md:flex-1 h-12">
+      <div class="bg-white rounded-[2rem] p-4 shadow-sm border border-gray-100 mb-12">
+        <div class="relative w-full h-12">
            <Search :size="20" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
            <input
              v-model="searchQuery"
@@ -108,20 +108,20 @@ const filteredProducts = computed(() => {
            >
         </div>
 
-        <div class="hidden md:flex items-center gap-2 bg-gray-50 px-2 py-2 rounded-xl h-12 border border-gray-100 shrink-0 overflow-x-auto scrollbar-hide max-w-[50%]">
-           <div class="text-xs font-black text-gray-400 uppercase tracking-widest px-3 shrink-0 flex items-center gap-1">
+        <div class="hidden md:flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-gray-100">
+           <div class="text-xs font-black text-gray-400 uppercase tracking-widest pr-2 shrink-0 flex items-center gap-1">
              <Filter :size="14" /> Filtrar:
            </div>
            <button
              v-for="cat in categories" :key="cat.id"
              @click="activeCategoryId = cat.id"
-             :class="['px-4 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 whitespace-nowrap', activeCategoryId === cat.id ? 'bg-[#01A66F] text-white shadow-md' : 'text-gray-500 hover:bg-white hover:shadow-sm']"
+             :class="['px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap', activeCategoryId === cat.id ? 'bg-[#01A66F] text-white shadow-md' : 'bg-gray-50 text-gray-500 hover:bg-gray-100 hover:text-gray-900']"
            >
              {{ cat.name }}
            </button>
         </div>
 
-        <div class="md:hidden w-full h-12 relative">
+        <div class="md:hidden w-full h-12 relative mt-4">
           <Filter :size="16" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
           <select
             v-model="activeCategoryId"
