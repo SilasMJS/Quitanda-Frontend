@@ -27,20 +27,19 @@ const equipe = [
     <main class="w-full flex-1">
 
       <!-- Hero -->
-      <section class="relative bg-gray-900 pt-28 pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        <div class="absolute inset-0">
-          <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1600&q=80" class="w-full h-full object-cover opacity-20 mix-blend-overlay" />
-          <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/85 to-transparent"></div>
-        </div>
+      <section class="bg-[#F0FAF5] pt-16 pb-20 px-4 sm:px-6 lg:px-8 border-b border-[#E8F8F0] relative overflow-hidden">
+        <div class="absolute inset-0 opacity-40" style="background-image: radial-gradient(#01A66F 1px, transparent 1px); background-size: 40px 40px;"></div>
+        <div class="absolute top-0 left-0 w-80 h-80 bg-[#B2F5D1]/40 rounded-full blur-[80px] -translate-y-1/2 -translate-x-1/2"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-[#40C993]/20 rounded-full blur-[100px] translate-y-1/3 translate-x-1/4"></div>
 
         <div class="max-w-3xl mx-auto relative z-10 text-center">
-          <div class="inline-flex items-center gap-2 bg-[#01A66F]/20 text-[#B2F5D1] px-5 py-2 rounded-full text-xs font-bold uppercase tracking-[0.1em] mb-8 border border-[#01A66F]/30 backdrop-blur-sm">
+          <div class="inline-flex items-center gap-2 bg-white text-[#01A66F] px-5 py-2 rounded-full text-xs font-black uppercase tracking-[0.1em] mb-8 border border-[#B2F5D1] shadow-sm">
             <GraduationCap :size="14" /> Projeto de extensão · IFPI Campus Teresina Central
           </div>
-          <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight mb-6 leading-[1.15]">
+          <h1 class="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-6 leading-[1.15]">
             Conectando você aos <span class="text-[#01A66F]">microempreendedores locais</span> de Teresina.
           </h1>
-          <p class="text-lg text-gray-400 font-medium leading-relaxed max-w-xl mx-auto">
+          <p class="text-lg text-gray-600 font-medium leading-relaxed max-w-xl mx-auto">
             Uma vitrine digital simples para encontrar produtores, mercadinhos, quitandas e pequenos negócios das comunidades perto de você.
           </p>
         </div>
