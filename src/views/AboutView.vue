@@ -42,7 +42,7 @@ const equipe = [
           <div class="inline-flex items-center gap-2 bg-white text-[#01A66F] px-5 py-2 rounded-full text-xs font-black uppercase tracking-[0.1em] mb-8 border border-[#B2F5D1] shadow-sm">
             <GraduationCap :size="14" /> Projeto de extensão · IFPI Campus Teresina Central
           </div>
-          <div class="bg-white/90 backdrop-blur-sm rounded-[2rem] px-6 py-8 md:px-10 md:py-10 shadow-sm">
+          <div class="bg-white/40 backdrop-blur-md rounded-[2rem] px-6 py-8 md:px-10 md:py-10 shadow-sm">
             <h1 class="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-6 leading-[1.15]">
               Conectando você aos <span class="text-[#01A66F]">microempreendedores locais</span> de Teresina.
             </h1>
