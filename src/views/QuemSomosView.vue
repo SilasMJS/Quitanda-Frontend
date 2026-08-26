@@ -15,7 +15,7 @@ const steps = [
 
 const equipe = [
   { nome: 'Maria Mislene Rosado de Sousa Veras', papel: 'Orientação do projeto' },
-  { nome: 'Simone Magalhães', papel: 'Orientação do projeto' },
+  { nome: 'Simone Fernanda Silva Magalhães', papel: 'Orientação do projeto' },
   { nome: 'Liana Siqueira do Nascimento Marreiro Tomaz', papel: 'Orientação do projeto' },
   { nome: 'Ana Keuly Luz Bezerra', papel: 'Orientação do projeto' },
   { nome: 'Ester Maria Silva Santos', papel: 'Bolsista do projeto' },
