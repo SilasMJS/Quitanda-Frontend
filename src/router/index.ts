@@ -12,7 +12,12 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: () => import('../views/AboutView.vue')
+      component: () => import('../views/HomeView.vue')
+    },
+    {
+      path: '/quem-somos',
+      name: 'quem-somos',
+      component: () => import('../views/QuemSomosView.vue')
     },
 
     {

@@ -39,7 +39,7 @@ import { Instagram, Facebook, Twitter, Mail, MapPin, ArrowRight } from 'lucide-v
         <div class="lg:col-span-2 lg:col-start-6 flex flex-col items-center md:items-start text-center md:text-left">
           <h4 class="text-white font-black uppercase tracking-widest text-xs mb-6">Explore</h4>
           <ul class="flex flex-col items-center md:items-start gap-4">
-            <li><router-link to="/" class="text-gray-400 hover:text-white font-medium text-sm transition-colors">Quem Somos</router-link></li>
+            <li><router-link to="/quem-somos" class="text-gray-400 hover:text-white font-medium text-sm transition-colors">Quem Somos</router-link></li>
             <li><router-link to="/vitrine" class="text-gray-400 hover:text-white font-medium text-sm transition-colors">Vitrine</router-link></li>
             <li><router-link to="/vendedores" class="text-gray-400 hover:text-white font-medium text-sm transition-colors">Vendedores</router-link></li>
             <li><router-link to="/produtos" class="text-gray-400 hover:text-white font-medium text-sm transition-colors">Produtos</router-link></li>
