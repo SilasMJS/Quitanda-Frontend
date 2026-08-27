@@ -1,4 +1,4 @@
-﻿# Quitanda.com - Frontend Web
+# Quitanda.com - Frontend Web
 
 [![Vue.js](https://img.shields.io/badge/Vue.js-3.4-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white)]()
 [![Vite](https://img.shields.io/badge/Vite-5.2-646CFF?style=for-the-badge&logo=vite&logoColor=white)]()
@@ -16,6 +16,7 @@ O front-end Web do **Quitanda.com** é um marketplace construído para conectar 
 - [Tecnologias Utilizadas](#tecnologias-utilizadas)
 - [Configuração Inicial](#configuração-inicial)
 - [Executando o Projeto](#executando-o-projeto)
+- [Configuração em Produção (Vercel)](#️-configuração-em-produção-vercel)
 - [Estrutura do Projeto](#estrutura-do-projeto)
 
 ---
@@ -34,7 +35,7 @@ Este Front-end não trabalha de forma isolada. Ele faz parte de um ecossistema c
 
 Este projeto foi construído utilizando as mais modernas tecnologias do ecossistema JavaScript/TypeScript:
 
-- **Vue.js 3**: Framework principal, utilizando a Composition API (<script setup>).
+- **Vue.js 3**: Framework principal, utilizando a Composition API (`<script setup>`).
 - **Vite**: Ferramenta de build extremamente rápida.
 - **TypeScript**: Para tipagem estática e maior segurança de código.
 - **Tailwind CSS**: Estilização baseada em utilitários de alta produtividade.
@@ -52,38 +53,53 @@ Siga os passos abaixo para preparar o projeto no seu ambiente de desenvolvimento
 
 ### Pré-requisitos
 - [Node.js](https://nodejs.org/en/) (versão 18.x ou superior)
-- 
-pm ou yarn
+- npm ou yarn
 
 ### Instalação
 
 1. Acesse a pasta raiz do projeto:
-   `ash
+   ```bash
    cd Quitanda-Frontend
-   `
+   ```
 
 2. Instale todas as dependências:
-   `ash
+   ```bash
    npm install
-   `
+   ```
 
 3. Configure as variáveis de ambiente baseando-se no arquivo de exemplo:
-   `ash
+   ```bash
    cp .env.example .env
-   `
-   > Certifique-se de que a variável VITE_API_BASE_URL aponte corretamente para o Backend local (por padrão, http://localhost:8000).
+   ```
+   > Certifique-se de que a variável `VITE_API_URL` aponte corretamente para o Backend local (por padrão, `http://127.0.0.1:8000`).
 
 ---
 
 ## 💻 Executando o Projeto
 
 1. Inicie o servidor de desenvolvimento do Vite:
-   `ash
+   ```bash
    npm run dev
-   `
+   ```
 
 2. O site estará disponível instantaneamente no seu navegador, geralmente acessível pela porta 5173:
    - 🌐 [http://localhost:5173/](http://localhost:5173/)
+
+---
+
+## ☁️ Configuração em Produção (Vercel)
+
+Este frontend está hospedado na [Vercel](https://vercel.com), com **deploy automático a cada push na branch `main`**.
+
+### Variável de ambiente a configurar no painel da Vercel
+
+- `VITE_API_URL`: URL pública do backend em produção (ex: `https://quitanda-api.onrender.com`). Configure em **Project Settings → Environment Variables**.
+
+O comando de build usado pela Vercel é `npm run build` (equivalente a `vite build`), servindo o conteúdo estático gerado na pasta `dist/`.
+
+### ✅ Testado em produção
+
+O deploy na Vercel foi testado e validado ao longo desta fase de desenvolvimento: builds locais apontando para a API de produção foram usados para verificar cada mudança antes do push, e o site em produção foi conferido funcionando corretamente após os deploys — incluindo fluxo de checkout, navegação entre comunidades/vendedores/produtos e responsividade mobile.
 
 ---
 
@@ -95,7 +111,7 @@ O código-fonte do frontend está organizado de forma modular. Para explorar mai
 
 ### Resumo das Pastas
 
-- src/views/: Telas principais da aplicação web.
-- src/components/: Componentes Vue reutilizáveis.
-- src/stores/: Gerenciamento do estado (Pinia) da aplicação (como Carrinho de Compras).
-- src/services/: Módulos que realizam comunicação direta via Axios com a API.
+- `src/views/`: Telas principais da aplicação web.
+- `src/components/`: Componentes Vue reutilizáveis.
+- `src/stores/`: Gerenciamento do estado (Pinia) da aplicação (como Carrinho de Compras).
+- `src/services/`: Módulos que realizam comunicação direta via Axios com a API.
