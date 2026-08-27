@@ -78,14 +78,6 @@ onUnmounted(() => {
         <!-- Nav Links (Desktop) -->
         <nav class="hidden lg:flex items-center gap-1">
           <router-link
-            to="/quem-somos"
-            class="px-4 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
-            active-class="bg-gray-100 text-gray-900"
-          >
-            Quem Somos
-          </router-link>
-
-          <router-link
             to="/vitrine"
             class="px-4 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
             active-class="bg-gray-100 text-gray-900"
@@ -110,6 +102,14 @@ onUnmounted(() => {
               </MenuItems>
             </transition>
           </HMenu>
+
+          <router-link
+            to="/quem-somos"
+            class="px-4 py-2.5 rounded-full text-sm font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
+            active-class="bg-gray-100 text-gray-900"
+          >
+            Quem Somos
+          </router-link>
 
           <div class="w-px h-6 bg-gray-200 mx-1"></div>
 
@@ -165,11 +165,6 @@ onUnmounted(() => {
         </div>
 
         <nav class="flex flex-col gap-2 text-lg font-bold text-gray-600">
-          <router-link @click="isMobileMenuOpen = false" to="/quem-somos" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
-            <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
-            Quem Somos
-          </router-link>
-
           <router-link @click="isMobileMenuOpen = false" to="/vitrine" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
             <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
             Vitrine
@@ -189,10 +184,15 @@ onUnmounted(() => {
             <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
             Comunidades
           </router-link>
-          
+
           <router-link @click="isMobileMenuOpen = false" to="/map" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
             <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><MapIcon :size="20" /></div>
             Mapa
+          </router-link>
+
+          <router-link @click="isMobileMenuOpen = false" to="/quem-somos" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
+            <div class="bg-gray-100 p-2 rounded-xl text-gray-500"><Search :size="20" /></div>
+            Quem Somos
           </router-link>
 
           <router-link @click="isMobileMenuOpen = false" to="/cart" class="px-4 py-4 rounded-2xl hover:bg-gray-50 hover:text-gray-900 flex items-center gap-4 transition-colors">
