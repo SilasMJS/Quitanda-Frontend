@@ -36,8 +36,29 @@ const router = useRouter();
         </div>
       </section>
 
+      <!-- O que é -->
+      <section class="py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center">
+        <h2 class="text-xs font-black text-[#01A66F] uppercase tracking-[0.2em] mb-4">Sobre o projeto</h2>
+        <h3 class="text-2xl md:text-3xl font-black text-gray-900 leading-tight mb-8">
+          Uma vitrine para o pequeno negócio local.
+        </h3>
+        <p class="text-gray-500 font-medium text-base md:text-lg leading-relaxed mb-5">
+          O Quitanda.com nasceu para dar mais visibilidade aos pequenos negócios das comunidades de Teresina —
+          hortas comunitárias, cozinheiras, artesãos, mercadinhos e quitandas de bairro que muitas vezes não têm onde se divulgar.
+        </p>
+        <p class="text-gray-500 font-medium text-base md:text-lg leading-relaxed mb-5">
+          Grandes marketplaces e supermercados concentram toda a propaganda, e muita gente nem sabe que tem um comércio
+          local ou uma comunidade produtiva pertinho de casa. A ideia é simples: dar a esses pequenos negócios uma
+          vitrine digital, do jeito que hoje só as grandes empresas costumam ter.
+        </p>
+        <p class="text-gray-500 font-medium text-base md:text-lg leading-relaxed">
+          Cada comunidade ganha sua própria vitrine digital, e cada vendedor mostra o que vende
+          direto para quem está por perto, sem intermediários e sem complicação.
+        </p>
+      </section>
+
       <!-- CTA: Quem Somos Nós -->
-      <section class="py-20 px-4 sm:px-6 lg:px-8 text-center">
+      <section class="pb-20 px-4 sm:px-6 lg:px-8 text-center">
         <h3 class="text-xl md:text-2xl font-black text-gray-900 mb-6">Quer saber quem está por trás do Quitanda?</h3>
         <button
           @click="router.push('/quem-somos')"
@@ -55,5 +76,5 @@ const router = useRouter();
 
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap');
-:deep(h1), :deep(h3), span, p, button { font-family: 'Inter', sans-serif; }
+:deep(h1), :deep(h2), :deep(h3), span, p, button { font-family: 'Inter', sans-serif; }
 </style>

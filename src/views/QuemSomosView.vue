@@ -40,27 +40,6 @@ const equipe = [
 
       <div class="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
 
-        <!-- O que é -->
-        <section class="py-20 text-center">
-          <h2 class="text-xs font-black text-[#01A66F] uppercase tracking-[0.2em] mb-4">Sobre o projeto</h2>
-          <h3 class="text-2xl md:text-3xl font-black text-gray-900 leading-tight mb-8">
-            Uma vitrine para o pequeno negócio local.
-          </h3>
-          <p class="text-gray-500 font-medium text-base md:text-lg leading-relaxed mb-5">
-            O Quitanda.com nasceu para dar mais visibilidade aos pequenos negócios das comunidades de Teresina —
-            hortas comunitárias, cozinheiras, artesãos, mercadinhos e quitandas de bairro que muitas vezes não têm onde se divulgar.
-          </p>
-          <p class="text-gray-500 font-medium text-base md:text-lg leading-relaxed mb-5">
-            Grandes marketplaces e supermercados concentram toda a propaganda, e muita gente nem sabe que tem um comércio
-            local ou uma comunidade produtiva pertinho de casa. A ideia é simples: dar a esses pequenos negócios uma
-            vitrine digital, do jeito que hoje só as grandes empresas costumam ter.
-          </p>
-          <p class="text-gray-500 font-medium text-base md:text-lg leading-relaxed">
-            Cada comunidade ganha sua própria vitrine digital, e cada vendedor mostra o que vende
-            direto para quem está por perto, sem intermediários e sem complicação.
-          </p>
-        </section>
-
         <!-- Como funciona -->
         <section class="pb-20">
           <div class="text-center mb-12">
