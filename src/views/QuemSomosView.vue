@@ -88,12 +88,12 @@ const equipe = [
 
         <!-- CTA final -->
         <section class="pb-24 text-center">
-          <h3 class="text-xl md:text-2xl font-black text-gray-900 mb-6">Quer conhecer os produtores?</h3>
+          <h3 class="text-xl md:text-2xl font-black text-gray-900 mb-6">Quer ver o que já está disponível?</h3>
           <button
-            @click="router.push('/vendedores')"
+            @click="router.push('/vitrine')"
             class="bg-gray-900 text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-[#01A66F] transition-all hover:shadow-xl hover:-translate-y-1 inline-flex items-center gap-2"
           >
-            Conhecer os empreendedores <ArrowRight :size="16" />
+            Ver a Vitrine <ArrowRight :size="16" />
           </button>
         </section>
 
